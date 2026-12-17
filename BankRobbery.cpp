@@ -240,7 +240,7 @@ void ScriptMain() {
         if (IsPolice(role) && ((GetAsyncKeyState(0x50) & 1) || callNat<int>(0x580417101DDB492F, 0, 199))) { policeMenuOpen = !policeMenuOpen; pMenuStep = 0; pMenuIdx = 0; }
         if (policeMenuOpen && IsPolice(role)) {
             if (pMenuStep == 0) {
-             std::vector<std::string> pItems = { "DASTGIR KRDN (KALABCHA)", "AZAD KRDN", "ZINDANI KRDN (3 Xulak)", "LESANDNI CHAK", "LESANDNI PARAY PIS & LAPTOP", "GHARAMA ($10,000)" };
+             std::vector<std::string> pItems = { "DASTGIR KRDN (KALABCHA)", "AZAD KRDN", "ZINDANI KRDN (10 Xulak)", "LESANDNI CHAK", "LESANDNI PARAY PIS & LAPTOP", "GHARAMA ($10,000)" };
                 DrawMenuBox("POLICE MENU", pItems, pMenuIdx, 20, 100, 230, false);
             if (UpBtn()) pMenuIdx = (pMenuIdx + 5) % 6; if (DnBtn()) pMenuIdx = (pMenuIdx + 1) % 6;
                 if (callNat<int>(0x580417101DDB492F, 0, 22)) policeMenuOpen = false;
