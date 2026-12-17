@@ -1,0 +1,40 @@
+name: Build KurdRP BankRobbery ASI
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Create ScriptHookV Stub Lib
+        run: |
+          echo LIBRARY ScriptHookV > ScriptHookV.def
+          echo EXPORTS >> ScriptHookV.def
+          echo scriptRegister >> ScriptHookV.def
+          echo scriptUnregister >> ScriptHookV.def
+          echo scriptWait >> ScriptHookV.def
+          echo nativeInit >> ScriptHookV.def
+          echo nativePush64 >> ScriptHookV.def
+          echo nativeCall >> ScriptHookV.def
+          lib /def:ScriptHookV.def /out:ScriptHookV.lib /machine:x64
+
+      - name: Compile BankRobbery.asi
+        run: |
+          cl /O2 /LD /EHsc BankRobbery.cpp ScriptHookV.lib user32.lib /Fe:BankRobbery.asi
+
+      - name: Upload ASI Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BankRobbery-ASI
+          path: BankRobbery.asi
