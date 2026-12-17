@@ -235,13 +235,13 @@ void ScriptMain() {
                 callNat<int>(0xFE99B66D079CF6BC, 0, 257, true);
                 callNat<int>(0xFE99B66D079CF6BC, 0, 75, true);
 
-                Vehicle copVeh = 0;
+                int copVeh = 0;
                 for (int i = 0; i < 32; i++) {
                     Ped tp = callNat<Ped>(0x43A66C31C68491C0, i);
                     if (tp != ped && callNat<bool>(0xB8DFD30D6973E135, tp)) {
                         V3 tc = callNat<V3>(0x3FEF770D40960D5A, tp, 1);
                         if (GetDist(pos, tc.x, tc.y, tc.z) < 8.0f && callNat<bool>(0x997ABD671D25CA0B, tp, false)) {
-                            copVeh = callNat<Vehicle>(0x9A9112A0FE9A4713, tp, false);
+                            copVeh = callNat<int>(0x9A9112A0FE9A4713, tp, false);
                             break;
                         }
                     }
@@ -252,7 +252,7 @@ void ScriptMain() {
                         callNat<int>(0xF75B0D629E1C063D, ped, copVeh, seat);
                     }
                 } else if (callNat<bool>(0x997ABD671D25CA0B, ped, false)) {
-                    Vehicle curVeh = callNat<Vehicle>(0x9A9112A0FE9A4713, ped, false);
+                    int curVeh = callNat<int>(0x9A9112A0FE9A4713, ped, false);
                     callNat<int>(0xD3DBCE61A490BE02, ped, curVeh, 16);
                 }
             }
