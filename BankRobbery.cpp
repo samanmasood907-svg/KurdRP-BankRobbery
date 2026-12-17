@@ -24,6 +24,7 @@ template <typename T, typename... A> T callNat(unsigned long long h, A... a) {
     nativeInit(h); int d[] = { 0, (nativePush64(toU64(a)), 0)... };
     return *reinterpret_cast<T*>(nativeCall());
 }
+
 const float BM_X = -1338.1f, BM_Y = -1277.9f, BM_Z = 4.9f;
 const float TEAM_X = 251.5f, TEAM_Y = 221.0f, TEAM_Z = 106.2f;
 const float HACK_X = 253.2f, HACK_Y = 228.4f, HACK_Z = 101.6f;
@@ -54,32 +55,36 @@ void DrawTxt(const char* t, float x, float y, float s, int r, int g, int b) {
     callNat<int>(0x25FBB336DF1804CB, "STRING"); callNat<int>(0x6C188BE134E074AA, t); callNat<int>(0xCD015E5BB0D96A57, x, y);
 }
 int GetWalletCash() {
-    int w0 = 0, w1 = 0, sp = 0;
-    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MP0_WALLET_BALANCE"), &w0, -1);
-    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MP1_WALLET_BALANCE"), &w1, -1);
+    int slot = 0, w = 0, sp = 0;
+    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MPPLY_LAST_MP_CHAR"), &slot, -1);
+    char b[32]; std::snprintf(b, 32, "MP%d_WALLET_BALANCE", slot);
+    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, b), &w, -1);
     callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "SP0_TOTAL_CASH"), &sp, -1);
-    return (w0 > w1 ? w0 : w1) > 0 ? (w0 > w1 ? w0 : w1) : sp;
+    return (w > 0) ? w : sp;
 }
 bool SpendWalletCash(int price) {
     if (GetWalletCash() < price) return false;
+    callNat<int>(0xE154B48B68EF72BC, price, 0, 0);
+    callNat<int>(0x6A4404BDFA62CE2C, price, 0, 0);
+    callNat<int>(0x688681002B39AEA5, price, 0, 0);
+    callNat<int>(0x05F04155A226FBBF, price, 0, 0);
     const char* stats[5] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "SP0_TOTAL_CASH", "SP1_TOTAL_CASH", "SP2_TOTAL_CASH" };
     for (int i = 0; i < 5; i++) {
         Hash h = callNat<Hash>(0xD24D37CC275948CC, stats[i]); int cur = 0;
         callNat<int>(0x767FBC2AC802EF3D, h, &cur, -1);
         if (cur >= price) callNat<int>(0xB3271D7AB655B54B, h, cur - price, 1);
     }
-    callNat<int>(0x6A4404BDFA62CE2C, price, 0, 0);
-    callNat<int>(0x688681002B39AEA5, price, 0, 0);
     return true;
 }
 void AddWalletCash(int amt) {
+    callNat<int>(0x5A3D4337B674B374, amt);
+    callNat<int>(0x3E46D24B22A1187C, amt, 0, 0);
     const char* stats[5] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "SP0_TOTAL_CASH", "SP1_TOTAL_CASH", "SP2_TOTAL_CASH" };
     for (int i = 0; i < 5; i++) {
         Hash h = callNat<Hash>(0xD24D37CC275948CC, stats[i]); int cur = 0;
         callNat<int>(0x767FBC2AC802EF3D, h, &cur, -1);
         callNat<int>(0xB3271D7AB655B54B, h, cur + amt, 1);
     }
-    callNat<int>(0x5A3D4337B674B374, amt);
 }
 void PlayWearBagAnim(Ped ped) {
     callNat<int>(0xD3BD40951412FEF6, "mp_clothing@male@shirt");
@@ -183,6 +188,7 @@ void ScriptMain() {
         if (GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 35.0f) callNat<int>(0x28477EC23D892089, 1, TEAM_X, TEAM_Y, TEAM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4.5f, 4.5f, 1.0f, 255, 0, 0, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, BM_X, BM_Y, BM_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, BM_X, BM_Y, BM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.8f, 1.8f, 1.0f, 160, 32, 240, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, WASH_X, WASH_Y, WASH_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.2f, 2.2f, 1.0f, 0, 255, 100, 180, 0, 1, 2, 0, 0, 0, 0);
+
         if (!IsLaw(role) && !isJailed && callNat<int>(0xAB0F816885B0E483, 19, pos.x, pos.y, pos.z, 2.5f)) {
             isJailed = true; jailEndTime = now + 600000ULL; dirtyMoney = 0; laptopLevel = 0; hasBag = false; bagFull = false;
             savedModel = callNat<Hash>(0x9F47B058362C84B5, ped); SetPedModel(callNat<Hash>(0xD24D37CC275948CC, "u_m_y_prisoner_01"));
@@ -250,7 +256,6 @@ void ScriptMain() {
                 }
             }
         }
-
         if (IsGang(role) && !isEliminated && robState == 0 && GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 4.5f) {
             if (laptopLevel == 0) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Laptop bkra!");
             else if (!hasBag) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Jamta bkra!");
