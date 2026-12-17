@@ -24,7 +24,6 @@ template <typename T, typename... A> T callNat(unsigned long long h, A... a) {
     nativeInit(h); int d[] = { 0, (nativePush64(toU64(a)), 0)... };
     return *reinterpret_cast<T*>(nativeCall());
 }
-
 const float BM_X = -1338.1f, BM_Y = -1277.9f, BM_Z = 4.9f;
 const float TEAM_X = 251.5f, TEAM_Y = 221.0f, TEAM_Z = 106.2f;
 const float HACK_X = 253.2f, HACK_Y = 228.4f, HACK_Z = 101.6f;
@@ -55,47 +54,50 @@ void DrawTxt(const char* t, float x, float y, float s, int r, int g, int b) {
     callNat<int>(0x25FBB336DF1804CB, "STRING"); callNat<int>(0x6C188BE134E074AA, t); callNat<int>(0xCD015E5BB0D96A57, x, y);
 }
 int GetWalletCash() {
-    int slot = 0, w = 0; callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MPPLY_LAST_MP_CHAR"), &slot, -1);
-    char b[32]; std::snprintf(b, 32, "MP%d_WALLET_BALANCE", slot);
-    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, b), &w, -1);
-    if (w <= 0) callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "SP0_TOTAL_CASH"), &w, -1);
-    return w;
+    int w0 = 0, w1 = 0, sp = 0;
+    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MP0_WALLET_BALANCE"), &w0, -1);
+    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MP1_WALLET_BALANCE"), &w1, -1);
+    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "SP0_TOTAL_CASH"), &sp, -1);
+    return (w0 > w1 ? w0 : w1) > 0 ? (w0 > w1 ? w0 : w1) : sp;
 }
 bool SpendWalletCash(int price) {
     if (GetWalletCash() < price) return false;
-    int slot = 0, w = 0; callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MPPLY_LAST_MP_CHAR"), &slot, -1);
-    char b[32]; std::snprintf(b, 32, "MP%d_WALLET_BALANCE", slot); Hash hw = callNat<Hash>(0xD24D37CC275948CC, b);
-    callNat<int>(0x767FBC2AC802EF3D, hw, &w, -1); if (w >= price) callNat<int>(0xB3271D7AB655B54B, hw, w - price, 1);
-    for (int i = 0; i < 3; i++) {
-        char sb[32]; std::snprintf(sb, 32, "SP%d_TOTAL_CASH", i); Hash hs = callNat<Hash>(0xD24D37CC275948CC, sb); int sc = 0;
-        callNat<int>(0x767FBC2AC802EF3D, hs, &sc, -1); if (sc >= price) callNat<int>(0xB3271D7AB655B54B, hs, sc - price, 1);
+    const char* stats[5] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "SP0_TOTAL_CASH", "SP1_TOTAL_CASH", "SP2_TOTAL_CASH" };
+    for (int i = 0; i < 5; i++) {
+        Hash h = callNat<Hash>(0xD24D37CC275948CC, stats[i]); int cur = 0;
+        callNat<int>(0x767FBC2AC802EF3D, h, &cur, -1);
+        if (cur >= price) callNat<int>(0xB3271D7AB655B54B, h, cur - price, 1);
     }
-    callNat<int>(0x6A4404BDFA62CE2C, price, 0, 0); return true;
+    callNat<int>(0x6A4404BDFA62CE2C, price, 0, 0);
+    callNat<int>(0x688681002B39AEA5, price, 0, 0);
+    return true;
 }
 void AddWalletCash(int amt) {
-    int slot = 0, w = 0; callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MPPLY_LAST_MP_CHAR"), &slot, -1);
-    char b[32]; std::snprintf(b, 32, "MP%d_WALLET_BALANCE", slot); Hash hw = callNat<Hash>(0xD24D37CC275948CC, b);
-    callNat<int>(0x767FBC2AC802EF3D, hw, &w, -1); callNat<int>(0xB3271D7AB655B54B, hw, w + amt, 1);
-    for (int i = 0; i < 3; i++) {
-        char sb[32]; std::snprintf(sb, 32, "SP%d_TOTAL_CASH", i); Hash hs = callNat<Hash>(0xD24D37CC275948CC, sb); int sc = 0;
-        callNat<int>(0x767FBC2AC802EF3D, hs, &sc, -1); callNat<int>(0xB3271D7AB655B54B, hs, sc + amt, 1);
+    const char* stats[5] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "SP0_TOTAL_CASH", "SP1_TOTAL_CASH", "SP2_TOTAL_CASH" };
+    for (int i = 0; i < 5; i++) {
+        Hash h = callNat<Hash>(0xD24D37CC275948CC, stats[i]); int cur = 0;
+        callNat<int>(0x767FBC2AC802EF3D, h, &cur, -1);
+        callNat<int>(0xB3271D7AB655B54B, h, cur + amt, 1);
     }
     callNat<int>(0x5A3D4337B674B374, amt);
 }
-void SyncBagOnBack(Ped ped) {
-    if (!hasBag) {
+void PlayWearBagAnim(Ped ped) {
+    callNat<int>(0xD3BD40951412FEF6, "mp_clothing@male@shirt");
+    int t = 0; while (!callNat<int>(0xD031A9162D01088C, "mp_clothing@male@shirt") && t < 50) { scriptWait(10); t++; }
+    callNat<int>(0xEA47FE3719165B94, ped, "mp_clothing@male@shirt", "try_shirt_positive_a", 8.0f, -8.0f, 1200, 48, 0.0f, 0, 0, 0);
+}
+void SyncBagOnBack(Ped ped, int role) {
+    if (!hasBag || !IsGang(role)) {
         if (bagObj != 0 && callNat<int>(0x7239B21A38F536BA, bagObj)) { callNat<int>(0x539E0AE3E6634B9F, &bagObj); bagObj = 0; }
         return;
     }
-    Hash m = callNat<Hash>(0x9F47B058362C84B5, ped);
-    if (m == 0x705E61F2 || m == 0x9C9EFFD8) callNat<int>(0x262B14F48D29DE80, ped, 5, bagFull ? 45 : 41, 0, 0);
-    else if (bagObj == 0 || !callNat<int>(0x7239B21A38F536BA, bagObj)) {
-        Hash bh = callNat<Hash>(0xD24D37CC275948CC, "hei_p_m_bag_var22_arm_s"); callNat<int>(0x963D27A58DF860AC, bh);
+    if (bagObj == 0 || !callNat<int>(0x7239B21A38F536BA, bagObj)) {
+        Hash bh = callNat<Hash>(0xD24D37CC275948CC, "p_ld_heist_bag_s_pro2_s"); callNat<int>(0x963D27A58DF860AC, bh);
         if (callNat<int>(0x98A4EB5D89A0C952, bh)) {
             V3 p = callNat<V3>(0x3FEF770D40960D5A, ped, 1);
             bagObj = callNat<int>(0x509D5878EB39E842, bh, p.x, p.y, p.z, 1, 1, 0);
             int bone = callNat<int>(0x3F428D08BE5AAE31, ped, 24818);
-            callNat<int>(0x6B9BBD38AB0796DF, bagObj, ped, bone, 0.05f, -0.18f, 0.0f, 0.0f, 90.0f, 180.0f, 1, 1, 0, 1, 2, 1);
+            callNat<int>(0x6B9BBD38AB0796DF, bagObj, ped, bone, 0.04f, -0.17f, 0.0f, 0.0f, 90.0f, 180.0f, 1, 1, 0, 1, 2, 1);
         }
     }
 }
@@ -177,7 +179,7 @@ void ScriptMain() {
             callNat<int>(0x06843DA7060A026B, ped, 298.6f, -584.5f, 43.3f, 1, 0, 0, 1); ShowMsg("~r~QADAGHAYA! ~w~Mrdit, natwanit bgaritawa naw bankaka!");
         }
         callNat<int>(0xAA5F02DB48D704B9, 0); callNat<int>(0x04F8FC8FCF58F88D, pos.x, pos.y, pos.z, 1000.0f, 0);
-        WipeAllMissions(); UpdateVaultDoor(); SyncBagOnBack(ped);
+        WipeAllMissions(); UpdateVaultDoor(); SyncBagOnBack(ped, role);
         if (GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 35.0f) callNat<int>(0x28477EC23D892089, 1, TEAM_X, TEAM_Y, TEAM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4.5f, 4.5f, 1.0f, 255, 0, 0, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, BM_X, BM_Y, BM_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, BM_X, BM_Y, BM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.8f, 1.8f, 1.0f, 160, 32, 240, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, WASH_X, WASH_Y, WASH_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.2f, 2.2f, 1.0f, 0, 255, 100, 180, 0, 1, 2, 0, 0, 0, 0);
@@ -241,7 +243,7 @@ void ScriptMain() {
                 if (callNat<int>(0x580417101DDB492F, 0, 21)) {
                     int prices[4] = { 5000, 20000, 50000, 100000 };
                     if (SpendWalletCash(prices[sMenuIdx])) {
-                        if (sMenuIdx == 0) { hasBag = true; bagFull = false; ShowMsg("~g~Jamtay dzit kri u chwa pshtt!"); }
+                        if (sMenuIdx == 0) { hasBag = true; bagFull = false; PlayWearBagAnim(ped); ShowMsg("~g~Jamtay dzit kri u chwa pshtt!"); }
                         else { laptopLevel = sMenuIdx; ShowMsg("~g~Laptop-i hackt kri!"); }
                         shopMenuOpen = false;
                     } else ShowMsg("~r~Paray girfant (CASH) tawaw niya! La bank para darbka.");
