@@ -33,9 +33,9 @@ const float WASH_X = 1536.5f, WASH_Y = 1703.2f, WASH_Z = 109.7f;
 const float JAIL_IN_X = 1680.0f, JAIL_IN_Y = 2513.0f, JAIL_IN_Z = 45.5f;
 const float JAIL_OUT_X = 1846.0f, JAIL_OUT_Y = 2585.0f, JAIL_OUT_Z = 45.6f;
 
-bool hasBag = false, isWashing = false, isJailed = false, vaultOpen = false;
+bool hasBag = false, bagFull = false, isWashing = false, isJailed = false, vaultOpen = false;
 bool isEliminated = false, policeMenuOpen = false, hackMenuOpen = false, shopMenuOpen = false;
-int laptopLevel = 0, dirtyMoney = 0, robState = 0, timerSec = 0, washTimer = 0;
+int laptopLevel = 0, dirtyMoney = 0, robState = 0, timerSec = 0, washTimer = 0, bagObj = 0;
 int pMenuStep = 0, pMenuIdx = 0, hMenuIdx = 0, sMenuIdx = 0;
 float doorHeading = 160.0f;
 Hash savedModel = 0;
@@ -54,27 +54,50 @@ void DrawTxt(const char* t, float x, float y, float s, int r, int g, int b) {
     callNat<int>(0xBE6B23FFA53FB442, r, g, b, 255); callNat<int>(0xC02F4DBFB51D988B, 1);
     callNat<int>(0x25FBB336DF1804CB, "STRING"); callNat<int>(0x6C188BE134E074AA, t); callNat<int>(0xCD015E5BB0D96A57, x, y);
 }
-int GetOnlineTotalMoney() {
-    int w = 0, b = 0;
-    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MP0_WALLET_BALANCE"), &w, -1);
-    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "BANK_BALANCE"), &b, -1);
-    return w + b;
+int GetWalletCash() {
+    int slot = 0, w = 0; callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MPPLY_LAST_MP_CHAR"), &slot, -1);
+    char b[32]; std::snprintf(b, 32, "MP%d_WALLET_BALANCE", slot);
+    callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, b), &w, -1);
+    if (w <= 0) callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "SP0_TOTAL_CASH"), &w, -1);
+    return w;
 }
-bool SpendOnlineMoney(int price) {
-    int w = 0, b = 0; Hash hw = callNat<Hash>(0xD24D37CC275948CC, "MP0_WALLET_BALANCE"), hb = callNat<Hash>(0xD24D37CC275948CC, "BANK_BALANCE");
-    callNat<int>(0x767FBC2AC802EF3D, hw, &w, -1); callNat<int>(0x767FBC2AC802EF3D, hb, &b, -1);
-    if (w + b < price) return false;
-    if (w >= price) callNat<int>(0xB3271D7AB655B54B, hw, w - price, 1);
-    else { int rem = price - w; callNat<int>(0xB3271D7AB655B54B, hw, 0, 1); callNat<int>(0xB3271D7AB655B54B, hb, b - rem, 1); }
+bool SpendWalletCash(int price) {
+    if (GetWalletCash() < price) return false;
+    int slot = 0, w = 0; callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MPPLY_LAST_MP_CHAR"), &slot, -1);
+    char b[32]; std::snprintf(b, 32, "MP%d_WALLET_BALANCE", slot); Hash hw = callNat<Hash>(0xD24D37CC275948CC, b);
+    callNat<int>(0x767FBC2AC802EF3D, hw, &w, -1); if (w >= price) callNat<int>(0xB3271D7AB655B54B, hw, w - price, 1);
+    for (int i = 0; i < 3; i++) {
+        char sb[32]; std::snprintf(sb, 32, "SP%d_TOTAL_CASH", i); Hash hs = callNat<Hash>(0xD24D37CC275948CC, sb); int sc = 0;
+        callNat<int>(0x767FBC2AC802EF3D, hs, &sc, -1); if (sc >= price) callNat<int>(0xB3271D7AB655B54B, hs, sc - price, 1);
+    }
     callNat<int>(0x6A4404BDFA62CE2C, price, 0, 0); return true;
 }
 void AddWalletCash(int amt) {
-    int w = 0; Hash hw = callNat<Hash>(0xD24D37CC275948CC, "MP0_WALLET_BALANCE");
+    int slot = 0, w = 0; callNat<int>(0x767FBC2AC802EF3D, callNat<Hash>(0xD24D37CC275948CC, "MPPLY_LAST_MP_CHAR"), &slot, -1);
+    char b[32]; std::snprintf(b, 32, "MP%d_WALLET_BALANCE", slot); Hash hw = callNat<Hash>(0xD24D37CC275948CC, b);
     callNat<int>(0x767FBC2AC802EF3D, hw, &w, -1); callNat<int>(0xB3271D7AB655B54B, hw, w + amt, 1);
+    for (int i = 0; i < 3; i++) {
+        char sb[32]; std::snprintf(sb, 32, "SP%d_TOTAL_CASH", i); Hash hs = callNat<Hash>(0xD24D37CC275948CC, sb); int sc = 0;
+        callNat<int>(0x767FBC2AC802EF3D, hs, &sc, -1); callNat<int>(0xB3271D7AB655B54B, hs, sc + amt, 1);
+    }
     callNat<int>(0x5A3D4337B674B374, amt);
 }
-void EquipBag(Ped ped, bool full) {
-    callNat<int>(0x262B14F48D29DE80, ped, 5, full ? 45 : 44, 0, 0);
+void SyncBagOnBack(Ped ped) {
+    if (!hasBag) {
+        if (bagObj != 0 && callNat<int>(0x7239B21A38F536BA, bagObj)) { callNat<int>(0x539E0AE3E6634B9F, &bagObj); bagObj = 0; }
+        return;
+    }
+    Hash m = callNat<Hash>(0x9F47B058362C84B5, ped);
+    if (m == 0x705E61F2 || m == 0x9C9EFFD8) callNat<int>(0x262B14F48D29DE80, ped, 5, bagFull ? 45 : 41, 0, 0);
+    else if (bagObj == 0 || !callNat<int>(0x7239B21A38F536BA, bagObj)) {
+        Hash bh = callNat<Hash>(0xD24D37CC275948CC, "hei_p_m_bag_var22_arm_s"); callNat<int>(0x963D27A58DF860AC, bh);
+        if (callNat<int>(0x98A4EB5D89A0C952, bh)) {
+            V3 p = callNat<V3>(0x3FEF770D40960D5A, ped, 1);
+            bagObj = callNat<int>(0x509D5878EB39E842, bh, p.x, p.y, p.z, 1, 1, 0);
+            int bone = callNat<int>(0x3F428D08BE5AAE31, ped, 24818);
+            callNat<int>(0x6B9BBD38AB0796DF, bagObj, ped, bone, 0.05f, -0.18f, 0.0f, 0.0f, 90.0f, 180.0f, 1, 1, 0, 1, 2, 1);
+        }
+    }
 }
 int CountTeam() {
     int n = 0;
@@ -93,7 +116,7 @@ bool DnBtn() { return callNat<int>(0x580417101DDB492F, 0, 173) || callNat<int>(0
 
 void DrawMenuBox(const char* title, const std::vector<std::string>& list, int idx, int r, int g, int b, bool bigShop = false) {
     float cx = bigShop ? 0.24f : 0.16f, cy = bigShop ? 0.55f : 0.72f;
-    float w = bigShop ? 0.42f : 0.27f, rowH = bigShop ? 0.068f : 0.045f;
+    float w = bigShop ? 0.43f : 0.27f, rowH = bigShop ? 0.068f : 0.045f;
     float h = 0.07f + (list.size() * rowH);
     DrawBox(cx, cy, w + 0.008f, h + 0.010f, r, g, b, 245); DrawBox(cx, cy, w, h, 10, 10, 14, 245);
     float topY = cy - (h / 2.0f) + 0.028f; DrawTxt(title, cx, topY - 0.018f, bigShop ? 0.46f : 0.38f, 255, 255, 255);
@@ -101,10 +124,11 @@ void DrawMenuBox(const char* title, const std::vector<std::string>& list, int id
         float iy = topY + (bigShop ? 0.055f : 0.04f) + (i * (bigShop ? 0.064f : 0.042f));
         if (i == idx) DrawBox(cx, iy, w - 0.02f, bigShop ? 0.056f : 0.036f, r, g, b, 225);
         if (bigShop) {
-            callNat<int>(0xDFE2D44DB9245318, "mpinventory");
-            const char* tex = (i == 0) ? "mp_specitem_package" : "mp_specitem_hacker";
-            int ir = (i == 1) ? 100 : (i == 2 ? 0 : (i == 3 ? 255 : 220)), ig = (i == 2) ? 200 : (i == 3 ? 200 : 220), ib = (i == 1) ? 255 : (i == 3 ? 0 : 220);
-            callNat<int>(0xE7FFAE5EBF23D890, "mpinventory", tex, cx - (w / 2.0f) + 0.035f, iy, 0.030f, 0.050f, 0.0f, ir, ig, ib, 255);
+            callNat<int>(0xDFE2D44DB9245318, "commonmenu");
+            const char* tex = (i == 0) ? "shop_box_blank" : "shop_tick_icon";
+            int ir = (i == 1) ? 100 : (i == 2 ? 0 : (i == 3 ? 255 : 220)), ig = (i == 2) ? 220 : (i == 3 ? 200 : 220), ib = (i == 1) ? 255 : (i == 3 ? 0 : 220);
+            if (callNat<int>(0x0145F696AAAAD2E4, "commonmenu"))
+                callNat<int>(0xE7FFAE5EBF23D890, "commonmenu", tex, cx - (w / 2.0f) + 0.035f, iy, 0.028f, 0.048f, 0.0f, ir, ig, ib, 255);
         }
         DrawTxt(list[i].c_str(), bigShop ? cx + 0.02f : cx, iy - 0.014f, bigShop ? 0.38f : 0.34f, 255, 255, 255);
     }
@@ -140,25 +164,25 @@ void ScriptMain() {
         Player plr = callNat<Player>(0x4F8644AF03D0E0D6); Ped ped = callNat<Ped>(0xD80958FC74E988A6);
         V3 pos = callNat<V3>(0x3FEF770D40960D5A, ped, 1); int role = GetRole(); ULONGLONG now = GetTickCount64();
         bool dead = callNat<int>(0x5F9532F3B5CC2551, ped, 0) != 0;
-        if (dead) wasDead = true;
+        if (dead) { wasDead = true; hasBag = false; bagFull = false; laptopLevel = 0; dirtyMoney = 0; }
         else if (wasDead && !dead) {
             wasDead = false;
             if (robState > 0 || rob15MinEnd > now) {
-                isEliminated = true; dirtyMoney = 0; laptopLevel = 0; hasBag = false;
+                isEliminated = true;
                 if (IsLaw(role)) ShowMsg("~b~[POLICE] ~r~SHAHID BUIT LA OPERASYONAKA! ~w~Natwanit bgaritawa bank.");
-                else ShowMsg("~r~[GANG] LA DZIAKA DARKRAIT! ~w~Natwanit bgaritawa u hicht bo hisab nabet!");
+                else ShowMsg("~r~[GANG] LA DZIAKA DARKRAIT! ~w~Mrdit, jamta u shtakant la dast da!");
             }
         }
         if (isEliminated && (robState > 0 || rob15MinEnd > now) && GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 60.0f) {
             callNat<int>(0x06843DA7060A026B, ped, 298.6f, -584.5f, 43.3f, 1, 0, 0, 1); ShowMsg("~r~QADAGHAYA! ~w~Mrdit, natwanit bgaritawa naw bankaka!");
         }
         callNat<int>(0xAA5F02DB48D704B9, 0); callNat<int>(0x04F8FC8FCF58F88D, pos.x, pos.y, pos.z, 1000.0f, 0);
-        WipeAllMissions(); UpdateVaultDoor();
+        WipeAllMissions(); UpdateVaultDoor(); SyncBagOnBack(ped);
         if (GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 35.0f) callNat<int>(0x28477EC23D892089, 1, TEAM_X, TEAM_Y, TEAM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4.5f, 4.5f, 1.0f, 255, 0, 0, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, BM_X, BM_Y, BM_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, BM_X, BM_Y, BM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.8f, 1.8f, 1.0f, 160, 32, 240, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, WASH_X, WASH_Y, WASH_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.2f, 2.2f, 1.0f, 0, 255, 100, 180, 0, 1, 2, 0, 0, 0, 0);
         if (!IsLaw(role) && !isJailed && callNat<int>(0xAB0F816885B0E483, 19, pos.x, pos.y, pos.z, 2.5f)) {
-            isJailed = true; jailEndTime = now + 600000ULL; dirtyMoney = 0; laptopLevel = 0; hasBag = false;
+            isJailed = true; jailEndTime = now + 600000ULL; dirtyMoney = 0; laptopLevel = 0; hasBag = false; bagFull = false;
             savedModel = callNat<Hash>(0x9F47B058362C84B5, ped); SetPedModel(callNat<Hash>(0xD24D37CC275948CC, "u_m_y_prisoner_01"));
             ped = callNat<Ped>(0xD80958FC74E988A6); callNat<int>(0xF25DF915FA38C5F3, ped, 1);
             callNat<int>(0x06843DA7060A026B, ped, JAIL_IN_X, JAIL_IN_Y, JAIL_IN_Z, 1, 0, 0, 1); ShowMsg("~r~DASTGIR KRAIT! ~w~10 xulak zindani krait!");
@@ -216,16 +240,18 @@ void ScriptMain() {
                 if (callNat<int>(0x580417101DDB492F, 0, 22)) shopMenuOpen = false;
                 if (callNat<int>(0x580417101DDB492F, 0, 21)) {
                     int prices[4] = { 5000, 20000, 50000, 100000 };
-                    if (SpendOnlineMoney(prices[sMenuIdx])) {
-                        if (sMenuIdx == 0) { hasBag = true; EquipBag(ped, false); ShowMsg("~g~Jamtay dzit kri!"); }
+                    if (SpendWalletCash(prices[sMenuIdx])) {
+                        if (sMenuIdx == 0) { hasBag = true; bagFull = false; ShowMsg("~g~Jamtay dzit kri u chwa pshtt!"); }
                         else { laptopLevel = sMenuIdx; ShowMsg("~g~Laptop-i hackt kri!"); }
                         shopMenuOpen = false;
-                    } else ShowMsg("~r~Paray tawawt niya la accountakata!");
+                    } else ShowMsg("~r~Paray girfant (CASH) tawaw niya! La bank para darbka.");
                 }
             }
         }
+
         if (IsGang(role) && !isEliminated && robState == 0 && GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 4.5f) {
             if (laptopLevel == 0) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Laptop bkra!");
+            else if (!hasBag) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Jamta bkra!");
             else {
                 int tc = CountTeam();
                 if (tc >= 6) {
@@ -267,14 +293,14 @@ void ScriptMain() {
                 rem++; callNat<int>(0x28477EC23D892089, 1, lootX[k], lootY[k], 100.6f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.2f, 1.2f, 1.0f, 0, 255, 0, 180, 0, 1, 2, 0, 0, 0, 0);
                 if (GetDist(pos, lootX[k], lootY[k], 101.6f) < 1.3f) {
                     if (!hasBag) ShowSub("~r~Jamtay dzit niya! ~w~Sareta bcho jamta bkra!");
-                    else { ShowSub("~g~[A] Xstna naw Jamta"); if (callNat<int>(0x580417101DDB492F, 0, 21)) { lootTaken[k] = true; EquipBag(ped, true); } }
+                    else { ShowSub("~g~[A] Xstna naw Jamta"); if (callNat<int>(0x580417101DDB492F, 0, 21)) { lootTaken[k] = true; bagFull = true; } }
                 }
             }
             if (rem == 0) { robState = 0; vaultOpen = false; rob15MinEnd = now + 900000ULL; ShowMsg("~g~DZIAKA SARKAWTUBW! ~w~Shwenaka je bhela yan policakan bkuzha! (15 Xulak)"); }
         }
         if (rob15MinEnd > 0) {
             if (now < rob15MinEnd) { int rSec = (int)((rob15MinEnd - now) / 1000ULL) + 1; char rb[64]; std::snprintf(rb, 64, "~r~Kati Rakrdn: ~y~%02d:%02d", rSec / 60, rSec % 60); ShowSub(rb); }
-            else { rob15MinEnd = 0; if (IsGang(role) && !isEliminated && !isJailed) { dirtyMoney += 200000; ShowMsg("~g~15 Xulak tawaw bu! ~w~Pshki to: ~r~$200,000 Paray Rash ~w~la jamtakata!"); } isEliminated = false; }
+            else { rob15MinEnd = 0; if (IsGang(role) && !isEliminated && !isJailed) { dirtyMoney += 200000; bagFull = true; ShowMsg("~g~15 Xulak tawaw bu! ~w~Pshki to: ~r~$200,000 Paray Rash ~w~la jamtakata!"); } isEliminated = false; }
         }
         if (IsGang(role) && GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 2.2f && !isWashing) {
             if (dirtyMoney <= 0) ShowSub("~r~Paray rasht pe nia!");
@@ -286,7 +312,7 @@ void ScriptMain() {
         if (isWashing) {
             if (now - lastTick >= 1000ULL) { washTimer--; lastTick = now; }
             char wb[64]; std::snprintf(wb, 64, "~g~Spi krdnaway para: ~y~%ds", washTimer); ShowSub(wb);
-            if (washTimer <= 0) { isWashing = false; AddWalletCash(dirtyMoney); dirtyMoney = 0; EquipBag(ped, false); ShowMsg("~g~Paraka spi krayawa u chwa naw girfant (CASH)!"); }
+            if (washTimer <= 0) { isWashing = false; AddWalletCash(dirtyMoney); dirtyMoney = 0; bagFull = false; ShowMsg("~g~Paraka spi krayawa u chwa naw girfant (CASH)!"); }
         }
         scriptWait(0);
     }
