@@ -64,10 +64,8 @@ int GetWalletCash() {
 }
 bool SpendWalletCash(int price) {
     if (GetWalletCash() < price) return false;
-    callNat<int>(0xE154B48B68EF72BC, price, 0, 0);
-    callNat<int>(0x6A4404BDFA62CE2C, price, 0, 0);
-    callNat<int>(0x688681002B39AEA5, price, 0, 0);
-    callNat<int>(0x05F04155A226FBBF, price, 0, 0);
+    callNat<int>(0xE154B48B68EF72BC, price, 0, 0); callNat<int>(0x6A4404BDFA62CE2C, price, 0, 0);
+    callNat<int>(0x688681002B39AEA5, price, 0, 0); callNat<int>(0x05F04155A226FBBF, price, 0, 0);
     const char* stats[5] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "SP0_TOTAL_CASH", "SP1_TOTAL_CASH", "SP2_TOTAL_CASH" };
     for (int i = 0; i < 5; i++) {
         Hash h = callNat<Hash>(0xD24D37CC275948CC, stats[i]); int cur = 0;
@@ -77,8 +75,7 @@ bool SpendWalletCash(int price) {
     return true;
 }
 void AddWalletCash(int amt) {
-    callNat<int>(0x5A3D4337B674B374, amt);
-    callNat<int>(0x3E46D24B22A1187C, amt, 0, 0);
+    callNat<int>(0x5A3D4337B674B374, amt); callNat<int>(0x3E46D24B22A1187C, amt, 0, 0);
     const char* stats[5] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "SP0_TOTAL_CASH", "SP1_TOTAL_CASH", "SP2_TOTAL_CASH" };
     for (int i = 0; i < 5; i++) {
         Hash h = callNat<Hash>(0xD24D37CC275948CC, stats[i]); int cur = 0;
@@ -188,7 +185,9 @@ void ScriptMain() {
         if (GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 35.0f) callNat<int>(0x28477EC23D892089, 1, TEAM_X, TEAM_Y, TEAM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4.5f, 4.5f, 1.0f, 255, 0, 0, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, BM_X, BM_Y, BM_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, BM_X, BM_Y, BM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.8f, 1.8f, 1.0f, 160, 32, 240, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, WASH_X, WASH_Y, WASH_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.2f, 2.2f, 1.0f, 0, 255, 100, 180, 0, 1, 2, 0, 0, 0, 0);
-
+        if (callNat<int>(0xAB0F816885B0E483, 25, pos.x, pos.y, pos.z, 2.5f)) { callNat<int>(0xF25DF915FA38C5F3, ped, 1); ShowMsg("~r~[POLICE] ~w~Hamw chakakant la layan police-awa lesandranawa!"); }
+        if (callNat<int>(0xAB0F816885B0E483, 26, pos.x, pos.y, pos.z, 2.5f)) { dirtyMoney = 0; laptopLevel = 0; hasBag = false; bagFull = false; ShowMsg("~r~[POLICE] ~w~Paray pis, jamta u laptop-akant dasti basarda gira!"); }
+        if (callNat<int>(0xAB0F816885B0E483, 27, pos.x, pos.y, pos.z, 2.5f)) { SpendWalletCash(10000); ShowMsg("~r~[POLICE] ~w~Baw bzhara ghramay ~r~$10,000 ~w~krait!"); }
         if (!IsLaw(role) && !isJailed && callNat<int>(0xAB0F816885B0E483, 19, pos.x, pos.y, pos.z, 2.5f)) {
             isJailed = true; jailEndTime = now + 600000ULL; dirtyMoney = 0; laptopLevel = 0; hasBag = false; bagFull = false;
             savedModel = callNat<Hash>(0x9F47B058362C84B5, ped); SetPedModel(callNat<Hash>(0xD24D37CC275948CC, "u_m_y_prisoner_01"));
@@ -217,10 +216,7 @@ void ScriptMain() {
                 DrawMenuBox("POLICE MENU", pItems, pMenuIdx, 20, 100, 230, false);
                 if (UpBtn()) pMenuIdx = (pMenuIdx + 3) % 4; if (DnBtn()) pMenuIdx = (pMenuIdx + 1) % 4;
                 if (callNat<int>(0x580417101DDB492F, 0, 22)) policeMenuOpen = false;
-                if (callNat<int>(0x580417101DDB492F, 0, 21)) {
-                    if (pMenuIdx == 0) { pMenuStep = 1; pMenuIdx = 0; }
-                    else { policeMenuOpen = false; if (pMenuIdx == 1) ShowMsg("~b~Chakakan sranawa!"); else if (pMenuIdx == 2) ShowMsg("~b~Paray pis u laptop dasti basarda gira!"); else { AddWalletCash(10000); ShowMsg("~b~Ghramay $10,000 wargira!"); } }
-                }
+                if (callNat<int>(0x580417101DDB492F, 0, 21)) { pMenuStep = pMenuIdx + 1; pMenuIdx = 0; }
             } else {
                 std::vector<std::string> nearNames; std::vector<V3> nearCoords;
                 for (int i = 0; i < 32; i++) if (i != plr && callNat<int>(0xB8DFD30D6973E135, i)) {
@@ -228,12 +224,16 @@ void ScriptMain() {
                     if (GetDist(pos, tpos.x, tpos.y, tpos.z) < 6.0f) { const char* nm = reinterpret_cast<const char*>(callNat<unsigned long long>(0x6D0DE6A7B5DA71F8, i)); nearNames.push_back(nm ? nm : "Player"); nearCoords.push_back(tpos); }
                 }
                 if (nearNames.empty()) { nearNames.push_back("Kas la nzik niya!"); nearCoords.push_back(pos); }
-                DrawMenuBox("HALBZHERA BO ZINDAN", nearNames, pMenuIdx % (int)nearNames.size(), 20, 100, 230, false);
+                DrawMenuBox("HALBZHERA (YARIZAN)", nearNames, pMenuIdx % (int)nearNames.size(), 20, 100, 230, false);
                 if (UpBtn()) pMenuIdx = (pMenuIdx - 1 + (int)nearNames.size()) % (int)nearNames.size(); if (DnBtn()) pMenuIdx = (pMenuIdx + 1) % (int)nearNames.size();
-                if (callNat<int>(0x580417101DDB492F, 0, 22)) { pMenuStep = 0; pMenuIdx = 0; }
+                if (callNat<int>(0x580417101DDB492F, 0, 22)) { pMenuIdx = pMenuStep - 1; pMenuStep = 0; }
                 if (callNat<int>(0x580417101DDB492F, 0, 21) && nearNames[0] != "Kas la nzik niya!") {
-                    V3 tc = nearCoords[pMenuIdx % (int)nearCoords.size()]; callNat<int>(0xE3AD2BDBAEE269AC, tc.x, tc.y, tc.z, 19, 0.0f, 0, 1, 0.0f);
-                    policeMenuOpen = false; pMenuStep = 0; ShowMsg("~b~Tawanbaraka nardra bo zindan (10 xulak)!");
+                    V3 tc = nearCoords[pMenuIdx % (int)nearCoords.size()];
+                    if (pMenuStep == 1) { callNat<int>(0xE3AD2BDBAEE269AC, tc.x, tc.y, tc.z, 19, 0.0f, 0, 1, 0.0f); ShowMsg("~b~Yarizanaka nardra bo zindan (10 xulak)!"); }
+                    else if (pMenuStep == 2) { callNat<int>(0xE3AD2BDBAEE269AC, tc.x, tc.y, tc.z, 25, 0.0f, 0, 1, 0.0f); ShowMsg("~b~Hamw chakakani yarizanaka lesandranawa!"); }
+                    else if (pMenuStep == 3) { callNat<int>(0xE3AD2BDBAEE269AC, tc.x, tc.y, tc.z, 26, 0.0f, 0, 1, 0.0f); ShowMsg("~b~Paray pis, jamta u laptop dasti basarda gira!"); }
+                    else if (pMenuStep == 4) { callNat<int>(0xE3AD2BDBAEE269AC, tc.x, tc.y, tc.z, 27, 0.0f, 0, 1, 0.0f); AddWalletCash(10000); ShowMsg("~b~Ghramay $10,000 la yarizanaka wargira!"); }
+                    policeMenuOpen = false; pMenuStep = 0; pMenuIdx = 0;
                 }
             }
         }
@@ -256,6 +256,7 @@ void ScriptMain() {
                 }
             }
         }
+
         if (IsGang(role) && !isEliminated && robState == 0 && GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 4.5f) {
             if (laptopLevel == 0) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Laptop bkra!");
             else if (!hasBag) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Jamta bkra!");
