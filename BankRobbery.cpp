@@ -185,9 +185,9 @@ void ScriptMain() {
         if (GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 35.0f) callNat<int>(0x28477EC23D892089, 1, TEAM_X, TEAM_Y, TEAM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4.5f, 4.5f, 1.0f, 255, 0, 0, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, BM_X, BM_Y, BM_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, BM_X, BM_Y, BM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.8f, 1.8f, 1.0f, 160, 32, 240, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, WASH_X, WASH_Y, WASH_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.2f, 2.2f, 1.0f, 0, 255, 100, 180, 0, 1, 2, 0, 0, 0, 0);
-        if (callNat<int>(0xAB0F816885B0E483, 25, pos.x, pos.y, pos.z, 2.5f)) { callNat<int>(0xF25DF915FA38C5F3, ped, 1); ShowMsg("~r~[POLICE] ~w~Hamw chakakant la layan police-awa lesandranawa!"); }
-        if (callNat<int>(0xAB0F816885B0E483, 26, pos.x, pos.y, pos.z, 2.5f)) { dirtyMoney = 0; laptopLevel = 0; hasBag = false; bagFull = false; ShowMsg("~r~[POLICE] ~w~Paray pis, jamta u laptop-akant dasti basarda gira!"); }
-        if (callNat<int>(0xAB0F816885B0E483, 27, pos.x, pos.y, pos.z, 2.5f)) { SpendWalletCash(10000); ShowMsg("~r~[POLICE] ~w~Baw bzhara ghramay ~r~$10,000 ~w~krait!"); }
+        if (!IsPolice(role) && callNat<int>(0xAB0F816885B0E483, 25, pos.x, pos.y, pos.z, 0.8f)) { callNat<int>(0xF25DF915FA38C5F3, ped, 1); ShowMsg("~r~[POLICE] ~w~Hamw chakakant la layan police-awa lesandranawa!"); }
+        if (!IsPolice(role) && callNat<int>(0xAB0F816885B0E483, 26, pos.x, pos.y, pos.z, 0.8f)) { dirtyMoney = 0; laptopLevel = 0; hasBag = false; bagFull = false; ShowMsg("~r~[POLICE] ~w~Paray pis, jamta u laptop-akant dasti basarda gira!"); }
+        if (!IsPolice(role) && callNat<int>(0xAB0F816885B0E483, 27, pos.x, pos.y, pos.z, 0.8f)) { SpendWalletCash(10000); ShowMsg("~r~[POLICE] ~w~$10,000 gharama krait!"); }
         if (!IsLaw(role) && !isJailed && callNat<int>(0xAB0F816885B0E483, 19, pos.x, pos.y, pos.z, 2.5f)) {
             isJailed = true; jailEndTime = now + 600000ULL; dirtyMoney = 0; laptopLevel = 0; hasBag = false; bagFull = false;
             savedModel = callNat<Hash>(0x9F47B058362C84B5, ped); SetPedModel(callNat<Hash>(0xD24D37CC275948CC, "u_m_y_prisoner_01"));
