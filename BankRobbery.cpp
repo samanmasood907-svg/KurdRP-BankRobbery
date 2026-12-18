@@ -151,7 +151,7 @@ void UpdateVaultDoor() {
   }
 void CleanMissionsOnly() {
     for (int id = 1; id <= 900; id++) {
-    if (id == 73 || id == 110 || id == 361 || id == 374) continue;
+         if (id == 52 || id == 60 || id == 61 || id == 71 || id == 72 || id == 73 || id == 110 || id == 361 || id == 362 || id == 374 || id == 500 || id == 521) continue;
         Blip b = callNat<Blip>(0x1BEDE233E6CD2A1F, id);
         while (callNat<int>(0xA6DB27D19ECBB7DA, b)) {
             callNat<int>(0x45FF974EEE1C8734, b, 0);
