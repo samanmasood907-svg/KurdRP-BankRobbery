@@ -75,7 +75,7 @@ bool SpendWalletCash(int price) {
     return true;
 }
 void AddWalletCash(int amt) {
-    callNat<int>(0x5A3D4337B674B374, amt); callNat<int>(0x3E46D24B22A1187C, amt, 0, 0);
+        callNat<int>(0x3E46D24B22A1187C, amt, 0, 0); callNat<int>(0x0772DF77852C2E30, 0, amt, 0, 0);
     const char* stats[5] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "SP0_TOTAL_CASH", "SP1_TOTAL_CASH", "SP2_TOTAL_CASH" };
     for (int i = 0; i < 5; i++) {
         Hash h = callNat<Hash>(0xD24D37CC275948CC, stats[i]); int cur = 0;
@@ -141,6 +141,10 @@ float lootX[6] = { 263.8f, 265.2f, 262.4f, 264.8f, 261.8f, 263.5f };
 float lootY[6] = { 214.2f, 215.5f, 215.8f, 212.8f, 213.1f, 216.8f };
 bool lootTaken[6] = { false, false, false, false, false, false };
 void UpdateVaultDoor() {
+    if (callNat<int>(0xAB0F816885B0E483, 36, VAULT_X, VAULT_Y, VAULT_Z, 15.0f)) {
+        vaultOpen = true;
+        if (IsGang(role) && robState < 3) robState = 3;
+    }    
     int door = callNat<int>(0xE143FA2249364369, VAULT_X, VAULT_Y, 101.6f, 5.0f, 961976194, false, false, false);
     if (callNat<int>(0x7239B21A38F536BA, door)) {
         callNat<int>(0x428CA6DBD1094446, door, 1);
@@ -297,8 +301,8 @@ void ScriptMain() {
             }
             scriptWait(0); continue;
         }
-        if (IsLaw(role) && now > alertCD && callNat<int>(0xAB0F816885B0E483, 22, 255.2f, 225.5f, 115.0f, 5.0f)) {
-            alertCD = now + 70000ULL; vaultOpen = true; ShowMsg("~b~[AGADARE POLICE] ~r~GANG XAREKE HACKI BANKN! ~w~GPS Danra!"); callNat<int>(0xFE43368D2AA4F2FC, TEAM_X, TEAM_Y);
+        if (IsPolice(role) && now > alertCD && callNat<int>(0xAB0F816885B0E483, 35, pos.x, pos.y, pos.z, 5.0f)) {
+    alertCD = now + 70000ULL; ShowMsg("~b~[AGADARE POLICE] ~r~GANG XAREKE DZINI BANKN! ~w~GPS Danra!"); callNat<int>(0xFE43368D2AA4F2FC, TEAM_X, TEAM_Y);
         }
         if (IsPolice(role) && ((GetAsyncKeyState(0x50) & 1) || callNat<int>(0x580417101DDB492F, 0, 199))) { policeMenuOpen = !policeMenuOpen; pMenuStep = 0; pMenuIdx = 0; }
         if (policeMenuOpen && IsPolice(role)) {
@@ -350,6 +354,9 @@ void ScriptMain() {
                 }
             }
         }
+        if (IsGang(role) && (robState > 0 || dirtyMoney > 0) && callNat<int>(0x3317DEDB88C95038, ped)) {
+    isEliminated = true; robState = 0; dirtyMoney = 0; bagFull = false; ShowMsg("~r~Mrdt! La dziaka darchwit!");
+}
   if (IsGang(role) && !isEliminated && robState == 0 && GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 4.5f) {
         if (rob15MinEnd > now) {
             int remSec = (int)((rob15MinEnd - now) / 1000ULL) + 1;
@@ -364,8 +371,13 @@ void ScriptMain() {
                 ShowSub("~g~ESTA AMADAYA (2/2)! ~w~[A] Dastpekrdn | [X] Laydan");
                 if (callNat<int>(0x580417101DDB492F, 0, 21)) {
                     robState = 1;
-                    callNat<int>(0xE3AD2BDBAEE269AC, 255.2f, 225.5f, 115.0f, 22, 0.0f, 0, 1, 0.0f);
-                    ShowMsg("~r~QFLAKA BSHKENA! ~w~Bcho bardam dargay xazenaka u dugmay ~y~L ~w~dabgra!");
+                for (int idx = 0; idx < 32; idx++) {
+    if (callNat<int>(0xB8DFD30D6973E135, idx)) {
+        V3 tpPos = callNat<V3>(0x3FEF770D40960D5A, callNat<Ped>(0x43A66C31C68491C0, idx), 1);
+        callNat<int>(0xE3AD2BDBAEE269AC, tpPos.x, tpPos.y, tpPos.z, 35, 0.0f, 0, 1, 0.0f);
+    }
+}
+          ShowMsg("~r~QFLAKA BSHKENA! ~w~Bcho bardam dargay xazenaka u dugmay ~y~L ~w~dabgra!");
                 }
             } else { char wb[64]; std::snprintf(wb, 64, "~y~Chawarwani team (2 kas): ~r~%d / 2", tc); ShowSub(wb); }
         }
@@ -400,11 +412,12 @@ void ScriptMain() {
                 for (int k = 0; k < 6; k++) lootTaken[k] = false;
                 callNat<int>(0x0355FE116C892AE7, "PRISON_ALARMS", 0);
                 callNat<int>(0x67C540AA08E4A6F5, -1, "Timer_10s", "DLC_HEIST_HACKING_SNAKE_SOUNDS", 1);
-                ShowMsg("~g~BA SARKAWTWY HACK KRA! ~w~Dargaka krayawa, bcho naw xazenaka!");
+             ShowMsg("~g~BA SARKAWTWY HACK KRA! ~w~Dargaka krayawa, bcho naw xazenaka!");
+                callNat<int>(0xE3AD2BDBAEE269AC, VAULT_X, VAULT_Y, VAULT_Z, 36, 0.0f, 0, 1, 0.0f);
             }
         }
     }
-    if (IsLaw(role) && (vaultOpen || robState == 3)) {
+    if (IsPolice(role) && (vaultOpen || robState == 3)) {
         if (GetDist(pos, VAULT_X, VAULT_Y, 101.6f) < 35.0f) vaultOpen = true;
         ShowSub("~r~AGADARBA! ~w~Gang xareki dizikrdna la ~y~Bank ~w~(Mission Row Alarm)!");
     }
@@ -421,7 +434,7 @@ void ScriptMain() {
                         callNat<int>(0x142A02425FF02BD9, ped, "PROP_HUMAN_BUM_BIN", 0, 1);
                         scriptWait(1500);
                         callNat<int>(0xE1EF3C1216AFF2CD, ped);
-                        int addAmt = (k == 5) ? 50000 : 40000;
+                        int addAmt = (k == 5) ? 350000 : 250000;
                         dirtyMoney += addAmt;
                         char mSub[96]; std::snprintf(mSub, 96, "~g~Paray Rash ziad bw: ~y~+$%d ~w~| Koy Paray Rash: ~r~$%d", addAmt, dirtyMoney);
                         ShowSub(mSub); ShowMsg(mSub);
@@ -429,7 +442,7 @@ void ScriptMain() {
                 }
             }
         }
-        if (rem == 0) { robState = 0; rob15MinEnd = now + 900000ULL; ShowMsg("~g~DZIAKA SARKAWTUBW! ~w~Dargaka krayawa, bcho darawa! (15 Xulak)"); }
+        if (rem == 0) { robState = 0; rob15MinEnd = now + 900000ULL; ShowMsg("~g~TEWAW BW! $1,600,000 kokrayawa! ~w~Dargaka krayawa, bcho darawa!"); }
     }
     if (rob15MinEnd > 0) {
         if (now < rob15MinEnd) {
@@ -461,13 +474,13 @@ void ScriptMain() {
             ShowSub(wPrompt);
             if (callNat<int>(0x580417101DDB492F, 0, 21)) {
                 isWashing = true; washTimer = 30; lastTick = now;
-                callNat<int>(0xE3AD2BDBAEE269AC, WASH_X, WASH_Y, WASH_Z, 22, 0.0f, 0, 1, 0.0f);
+              callNat<int>(0xE3AD2BDBAEE269AC, WASH_X, WASH_Y, WASH_Z, 37, 0.0f, 0, 1, 0.0f);  
             }
         } else if (aliveNearWash >= 2) {
             ShowSub("~y~Chawarwani hawrekat bka dugmay ~g~[A] ~y~dabgret bo dabashkrdni paraka!");
-            if (callNat<int>(0x6280742B8D527549, WASH_X, WASH_Y, WASH_Z, 6.0f)) {
+            if (callNat<int>(0xAB0F816885B0E483, 37, WASH_X, WASH_Y, WASH_Z, 6.0f)) {
                 isWashing = true; washTimer = 30; lastTick = now;
-                dirtyMoney = 250000;
+             dirtyMoney = 1600000;   
             }
         } else {
             ShowSub("~r~Paray rasht pe nia!");
