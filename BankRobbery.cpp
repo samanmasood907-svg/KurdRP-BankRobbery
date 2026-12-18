@@ -143,7 +143,7 @@ bool lootTaken[6] = { false, false, false, false, false, false };
 void UpdateVaultDoor() {
     if (callNat<int>(0xAB0F816885B0E483, 36, VAULT_X, VAULT_Y, VAULT_Z, 15.0f)) {
         vaultOpen = true;
-        if (IsGang(role) && robState < 3) robState = 3;
+            if (IsGang(GetRole()) && robState < 3) robState = 3;
     }    
     int door = callNat<int>(0xE143FA2249364369, VAULT_X, VAULT_Y, 101.6f, 5.0f, 961976194, false, false, false);
     if (callNat<int>(0x7239B21A38F536BA, door)) {
