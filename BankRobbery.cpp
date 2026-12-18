@@ -148,7 +148,7 @@ void UpdateVaultDoor() {
         if (vaultOpen && doorHeading > 50.0f) doorHeading -= 0.4f; else if (!vaultOpen) doorHeading = 160.0f;
         callNat<int>(0x8E2530AA8ADA980E, door, doorHeading);
     }
-}
+  }
 void CleanMissionsOnly() {
     int list[] = { 1, 2, 16, 38, 66, 67, 76, 77, 78, 79, 80, 86, 88, 96, 102, 103, 106, 112, 113, 120, 304 };
     for (int k : list) {
@@ -158,6 +158,7 @@ void CleanMissionsOnly() {
             b = callNat<Blip>(0x14F96AA50D6FBEA7, k);
         }
     }
+}
 Blip MakeBlip(float x, float y, float z, int sp, int col) {
     Blip b = callNat<Blip>(0x5A039BB0BCA604B6, x, y, z);
     callNat<int>(0xDF735600A4696DAF, b, sp); callNat<int>(0x03D7FB09E75D6B7E, b, col); callNat<int>(0xBE8BE4FE60E27B72, b, 1); return b;
