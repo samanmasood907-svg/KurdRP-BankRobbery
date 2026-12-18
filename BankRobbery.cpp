@@ -445,12 +445,12 @@ void ScriptMain() {
             isEliminated = false;
         }
     }
-      if (IsGang(role) && !isEliminated && !callNat<int>(0x3317DEDB88C95038, ped) && GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 3.5f && !isWashing) {
+          if (IsGang(role) && !isEliminated && !callNat<int>(0x3317DEDB88C95038, ped) && GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 3.5f && !isWashing) {
         int aliveNearWash = 0;
         for (int i = 0; i < 32; i++) {
             int pPed = callNat<int>(0x43A66C31C68491C0, i);
             if (callNat<int>(0x7239B21A38F536BA, pPed) && !callNat<int>(0x3317DEDB88C95038, pPed)) {
-                Vector3 pPos = callNat<Vector3>(0x3FEF770D40960D5A, pPed, true);
+                auto pPos = callNat<decltype(pos)>(0x3FEF770D40960D5A, pPed, true);
                 if (GetDist(pPos, WASH_X, WASH_Y, WASH_Z) < 5.0f) aliveNearWash++;
             }
         }
@@ -487,7 +487,7 @@ void ScriptMain() {
                 for (int i = 0; i < 32; i++) {
                     int pPed = callNat<int>(0x43A66C31C68491C0, i);
                     if (callNat<int>(0x7239B21A38F536BA, pPed) && !callNat<int>(0x3317DEDB88C95038, pPed)) {
-                        Vector3 pPos = callNat<Vector3>(0x3FEF770D40960D5A, pPed, true);
+                        auto pPos = callNat<decltype(pos)>(0x3FEF770D40960D5A, pPed, true);
                         if (GetDist(pPos, WASH_X, WASH_Y, WASH_Z) < 6.0f) aliveCount++;
                     }
                 }
@@ -501,8 +501,6 @@ void ScriptMain() {
             }
         }
     }
-  
- 
         scriptWait(0);
     }
 }
