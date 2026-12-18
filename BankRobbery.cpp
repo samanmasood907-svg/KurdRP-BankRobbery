@@ -151,7 +151,7 @@ void UpdateVaultDoor() {
   }
 void CleanMissionsOnly() {
     for (int id = 1; id <= 900; id++) {
-         if (id == 52 || id == 60 || id == 61 || id == 71 || id == 72 || id == 73 || id == 110 || id == 361 || id == 362 || id == 374 || id == 500 || id == 521) continue;
+     if (id == 52 || id == 60 || id == 71 || id == 72 || id == 73 || id == 110 || id == 361 || id == 362 || id == 374 || id == 500 || id == 521) continue;
         Blip b = callNat<Blip>(0x1BEDE233E6CD2A1F, id);
         while (callNat<int>(0xA6DB27D19ECBB7DA, b)) {
             callNat<int>(0x45FF974EEE1C8734, b, 0);
@@ -355,10 +355,10 @@ void ScriptMain() {
             else if (!hasBag) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Jamta bkra!");
             else {
                 int tc = CountTeam();
-                if (tc >= 6) {
-                    ShowSub("~g~ESTA AMADAYA (6/6)! ~w~[A] Dastpekrdn | [X] Laydan");
+                if (tc >= 2) {
+                    ShowSub("~g~ESTA AMADAYA (2/2)! ~w~[A] Dastpekrdn | [X] Laydan");
                     if (callNat<int>(0x580417101DDB492F, 0, 21)) { robState = 1; callNat<int>(0xE3AD2BDBAEE269AC, 255.2f, 225.5f, 115.0f, 22, 0.0f, 0, 1, 0.0f); ShowMsg("~r~QFLAKA BSHKENA! ~w~Bcho bardam dargay xazenaka u dugmay ~y~L ~w~dabgra!"); }
-                } else { char wb[64]; std::snprintf(wb, 64, "~y~Chawarwani team (6 kas): ~r~%d / 6", tc); ShowSub(wb); }
+                } else { char wb[64]; std::snprintf(wb, 64, "~y~Chawarwani team (2 kas): ~r~%d / 2", tc); ShowSub(wb); }
             }
         }
         if (IsGang(role) && robState == 1 && GetDist(pos, HACK_X, HACK_Y, HACK_Z) < 2.5f) {
