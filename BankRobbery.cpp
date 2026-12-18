@@ -149,14 +149,15 @@ void UpdateVaultDoor() {
         callNat<int>(0x8E2530AA8ADA980E, door, doorHeading);
     }
 }
-void WipeAllMissions() {
-    callNat<int>(0x9B1E824FFBB7027A, 1);
-    for (int id = 1; id < 800; id++) {
-        if (id == 374 || id == 521 || id == 500 || id == 71 || id == 72 || id == 73 || id == 110 || id == 60 || id == 61 || id == 52 || id == 362) continue;
-        Blip b = callNat<Blip>(0x1BEDE233E6CD2A1F, id);
-        while (callNat<int>(0xA6DB27D19ECBB7DA, b)) { callNat<int>(0x45FF974EEE1C8734, b, 0); b = callNat<Blip>(0x14F96AA50D6FBEA7, id); }
+void CleanMissionsOnly() {
+    int list[] = { 1, 2, 16, 38, 66, 67, 76, 77, 78, 79, 80, 86, 88, 96, 102, 103, 106, 112, 113, 120, 304 };
+    for (int k : list) {
+        Blip b = callNat<Blip>(0x1BEDE233E6CD2A1F, k);
+        while (callNat<int>(0xA6DB27D19ECBB7DA, b)) {
+            callNat<int>(0x45FF974EEE1C8734, b, 0);
+            b = callNat<Blip>(0x14F96AA50D6FBEA7, k);
+        }
     }
-}
 Blip MakeBlip(float x, float y, float z, int sp, int col) {
     Blip b = callNat<Blip>(0x5A039BB0BCA604B6, x, y, z);
     callNat<int>(0xDF735600A4696DAF, b, sp); callNat<int>(0x03D7FB09E75D6B7E, b, col); callNat<int>(0xBE8BE4FE60E27B72, b, 1); return b;
@@ -181,8 +182,7 @@ void ScriptMain() {
             callNat<int>(0x06843DA7060A026B, ped, 298.6f, -584.5f, 43.3f, 1, 0, 0, 1); ShowMsg("~r~QADAGHAYA! ~w~Mrdit, natwanit bgaritawa naw bankaka!");
         }
         callNat<int>(0xAA5F02DB48D704B9, 0); callNat<int>(0x04F8FC8FCF58F88D, pos.x, pos.y, pos.z, 1000.0f, 0);
-        WipeAllMissions(); UpdateVaultDoor(); SyncBagOnBack(ped, role);
-        if (GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 35.0f) callNat<int>(0x28477EC23D892089, 1, TEAM_X, TEAM_Y, TEAM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4.5f, 4.5f, 1.0f, 255, 0, 0, 180, 0, 1, 2, 0, 0, 0, 0);
+        CleanMissionsOnly(); UpdateVaultDoor(); SyncBagOnBack(ped, role); if (GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 35.0f) callNat<int>(0x28477EC23D892089, 1, TEAM_X, TEAM_Y, TEAM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4.5f, 4.5f, 1.0f, 255, 0, 0, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, BM_X, BM_Y, BM_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, BM_X, BM_Y, BM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.8f, 1.8f, 1.0f, 160, 32, 240, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, WASH_X, WASH_Y, WASH_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.2f, 2.2f, 1.0f, 0, 255, 100, 180, 0, 1, 2, 0, 0, 0, 0);
         if (!IsPolice(role) && callNat<int>(0xAB0F816885B0E483, 25, pos.x, pos.y, pos.z, 0.8f)) { callNat<int>(0xF25DF915FA38C5F3, ped, 1); ShowMsg("~r~[POLICE] ~w~Hamw chakakant la layan police-awa lesandranawa!"); }
