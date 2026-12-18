@@ -155,6 +155,8 @@ void CleanMissionsOnly() {
         Blip b = callNat<Blip>(0x1BEDE233E6CD2A1F, k);
         while (callNat<int>(0xA6DB27D19ECBB7DA, b)) {
             callNat<int>(0x45FF974EEE1C8734, b, 0);
+            callNat<int>(0x9029B2F3DA924928, b, 0);
+            callNat<int>(0x86A652570E5F25DD, &b);
             b = callNat<Blip>(0x14F96AA50D6FBEA7, k);
         }
     }
