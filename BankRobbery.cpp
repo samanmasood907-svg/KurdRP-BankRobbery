@@ -140,15 +140,16 @@ void DrawMenuBox(const char* title, const std::vector<std::string>& list, int id
 float lootX[6] = { 263.8f, 265.2f, 262.4f, 264.8f, 261.8f, 263.5f };
 float lootY[6] = { 214.2f, 215.5f, 215.8f, 212.8f, 213.1f, 216.8f };
 bool lootTaken[6] = { false, false, false, false, false, false };
-
 void UpdateVaultDoor() {
-    int door = callNat<int>(0xE143FA2249364369, VAULT_X, VAULT_Y, VAULT_Z, 5.0f, 961976194, 0, 0, 0);
+    int door = callNat<int>(0xE143FA2249364369, VAULT_X, VAULT_Y, 101.6f, 5.0f, 961976194, false, false, false);
     if (callNat<int>(0x7239B21A38F536BA, door)) {
         callNat<int>(0x428CA6DBD1094446, door, 1);
-        if (vaultOpen && doorHeading > 50.0f) doorHeading -= 0.4f; else if (!vaultOpen) doorHeading = 160.0f;
+        bool keepOpen = vaultOpen || (rob15MinEnd > GetTickCount64());
+        if (keepOpen && doorHeading > 50.0f) doorHeading -= 1.0f;
+        else if (!keepOpen && doorHeading < 160.0f) doorHeading += 1.0f;
         callNat<int>(0x8E2530AA8ADA980E, door, doorHeading);
     }
-  }
+}
 void CleanMissionsOnly() {
     for (int id = 1; id <= 900; id++) {
      if (id == 52 || id == 60 || id == 71 || id == 72 || id == 73 || id == 110 || id == 361 || id == 362 || id == 374 || id == 500 || id == 521) continue;
@@ -349,72 +350,123 @@ void ScriptMain() {
                 }
             }
         }
-
-        if (IsGang(role) && !isEliminated && robState == 0 && GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 4.5f) {
-            if (laptopLevel == 0) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Laptop bkra!");
-            else if (!hasBag) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Jamta bkra!");
-            else {
-                int tc = CountTeam();
-                if (tc >= 2) {
-                    ShowSub("~g~ESTA AMADAYA (2/2)! ~w~[A] Dastpekrdn | [X] Laydan");
-                    if (callNat<int>(0x580417101DDB492F, 0, 21)) { robState = 1; callNat<int>(0xE3AD2BDBAEE269AC, 255.2f, 225.5f, 115.0f, 22, 0.0f, 0, 1, 0.0f); ShowMsg("~r~QFLAKA BSHKENA! ~w~Bcho bardam dargay xazenaka u dugmay ~y~L ~w~dabgra!"); }
-                } else { char wb[64]; std::snprintf(wb, 64, "~y~Chawarwani team (2 kas): ~r~%d / 2", tc); ShowSub(wb); }
-            }
+  if (IsGang(role) && !isEliminated && robState == 0 && GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 4.5f) {
+        if (rob15MinEnd > now) {
+            int remSec = (int)((rob15MinEnd - now) / 1000ULL) + 1;
+            char cdMsg[64]; std::snprintf(cdMsg, 64, "~r~15 Xulak mawa bo diziyaki tr: ~y~%02d:%02d", remSec / 60, remSec % 60);
+            ShowSub(cdMsg);
         }
-        if (IsGang(role) && robState == 1 && GetDist(pos, HACK_X, HACK_Y, HACK_Z) < 2.5f) {
-            if ((GetAsyncKeyState(0x4C) & 1) || callNat<int>(0x580417101DDB492F, 0, 51)) { hackMenuOpen = !hackMenuOpen; hMenuIdx = 0; }
-            if (hackMenuOpen) {
-                std::vector<std::string> hItems = { "QFL SHKANDN (Hack Vault)", "PASHGAZ BWNAWA" };
-                DrawMenuBox("HACK VAULT", hItems, hMenuIdx, 220, 20, 30, false);
-                if (UpBtn() || DnBtn()) hMenuIdx = (hMenuIdx + 1) % 2;
-                if (callNat<int>(0x580417101DDB492F, 0, 22)) hackMenuOpen = false;
+        else if (laptopLevel == 0) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Laptop bkra!");
+        else if (!hasBag) ShowSub("~r~Sareta bcho bo Vespucci Mask Shop Jamta bkra!");
+        else {
+            int tc = CountTeam();
+            if (tc >= 2) {
+                ShowSub("~g~ESTA AMADAYA (2/2)! ~w~[A] Dastpekrdn | [X] Laydan");
                 if (callNat<int>(0x580417101DDB492F, 0, 21)) {
-                    hackMenuOpen = false;
-                    if (hMenuIdx == 0 && laptopLevel > 0) {
-                        robState = 2; lastTick = now;
-                        timerSec = (laptopLevel == 1) ? 120 : (laptopLevel == 2 ? 60 : 30);
-                        callNat<int>(0x142A02425FF02BD9, ped, "WORLD_HUMAN_STAND_MOBILE", 0, 1);
-                    } else if (hMenuIdx == 0) ShowMsg("~r~Laptop-t niya!");
+                    robState = 1;
+                    callNat<int>(0xE3AD2BDBAEE269AC, 255.2f, 225.5f, 115.0f, 22, 0.0f, 0, 1, 0.0f);
+                    ShowMsg("~r~QFLAKA BSHKENA! ~w~Bcho bardam dargay xazenaka u dugmay ~y~L ~w~dabgra!");
                 }
+            } else { char wb[64]; std::snprintf(wb, 64, "~y~Chawarwani team (2 kas): ~r~%d / 2", tc); ShowSub(wb); }
+        }
+    }
+    if (IsGang(role) && robState == 1 && GetDist(pos, HACK_X, HACK_Y, HACK_Z) < 2.5f) {
+        if ((GetAsyncKeyState(0x4C) & 1) || callNat<int>(0x580417101DDB492F, 0, 51)) { hackMenuOpen = !hackMenuOpen; hMenuIdx = 0; }
+        if (hackMenuOpen) {
+            std::vector<std::string> hItems = { "QFL SHKANDN (Hack Vault)", "PASHGAZ BWNAWA" };
+            DrawMenuBox("HACK VAULT", hItems, hMenuIdx, 220, 20, 30, false);
+            if (UpBtn() || DnBtn()) hMenuIdx = (hMenuIdx + 1) % 2;
+            if (callNat<int>(0x580417101DDB492F, 0, 22)) hackMenuOpen = false;
+            if (callNat<int>(0x580417101DDB492F, 0, 21)) {
+                hackMenuOpen = false;
+                if (hMenuIdx == 0 && laptopLevel > 0) {
+                    robState = 2; lastTick = now;
+                    timerSec = (laptopLevel == 1) ? 120 : (laptopLevel == 2 ? 60 : 30);
+                    callNat<int>(0x142A02425FF02BD9, ped, "WORLD_HUMAN_STAND_MOBILE", 0, 1);
+                } else if (hMenuIdx == 0) ShowMsg("~r~Laptop-t niya!");
             }
         }
-        if (IsGang(role) && robState == 2) {
-            if (now - lastTick >= 1000ULL) { timerSec--; lastTick = now; }
-            char hb[64]; std::snprintf(hb, 64, "~y~Xareke Hack-a (Lvl %d)... ~r~%02d:%02d", laptopLevel, timerSec / 60, timerSec % 60); ShowSub(hb);
-            if (timerSec <= 0) {
-                callNat<int>(0xE1EF3C1216AFF2CD, ped);
-                int failChance = (laptopLevel == 1) ? 25 : (laptopLevel == 2 ? 10 : 0);
-                if (failChance > 0 && callNat<int>(0xF2D49816A804D134, 1, 100) <= failChance) { robState = 1; ShowMsg("~r~HALAT KRD! ~w~Dubaray bkawa!"); }
-                else { laptopLevel = 0; robState = 3; vaultOpen = true; for (int k = 0; k < 6; k++) lootTaken[k] = false; ShowMsg("~g~BA SARKAWTWY HACK KRA! ~w~Dargaka krayawa, bcho naw xazenaka!"); }
-            }
-        }
-        if (IsGang(role) && robState == 3) {
-            int rem = 0;
-            for (int k = 0; k < 6; k++) if (!lootTaken[k]) {
-                rem++; callNat<int>(0x28477EC23D892089, 1, lootX[k], lootY[k], 100.6f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.2f, 1.2f, 1.0f, 0, 255, 0, 180, 0, 1, 2, 0, 0, 0, 0);
-                if (GetDist(pos, lootX[k], lootY[k], 101.6f) < 1.3f) {
-                    if (!hasBag) ShowSub("~r~Jamtay dzit niya! ~w~Sareta bcho jamta bkra!");
-                    else { ShowSub("~g~[A] Xstna naw Jamta"); if (callNat<int>(0x580417101DDB492F, 0, 21)) { lootTaken[k] = true; bagFull = true; } }
-                }
-            }
-            if (rem == 0) { robState = 0; vaultOpen = false; rob15MinEnd = now + 900000ULL; ShowMsg("~g~DZIAKA SARKAWTUBW! ~w~Shwenaka je bhela yan policakan bkuzha! (15 Xulak)"); }
-        }
-        if (rob15MinEnd > 0) {
-            if (now < rob15MinEnd) { int rSec = (int)((rob15MinEnd - now) / 1000ULL) + 1; char rb[64]; std::snprintf(rb, 64, "~r~Kati Rakrdn: ~y~%02d:%02d", rSec / 60, rSec % 60); ShowSub(rb); }
-            else { rob15MinEnd = 0; if (IsGang(role) && !isEliminated && !isJailed) { dirtyMoney += 200000; bagFull = true; ShowMsg("~g~15 Xulak tawaw bu! ~w~Pshki to: ~r~$200,000 Paray Rash ~w~la jamtakata!"); } isEliminated = false; }
-        }
-        if (IsGang(role) && GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 2.2f && !isWashing) {
-            if (dirtyMoney <= 0) ShowSub("~r~Paray rasht pe nia!");
+    }
+    if (IsGang(role) && robState == 2) {
+        if (now - lastTick >= 1000ULL) { timerSec--; lastTick = now; }
+        char hb[64]; std::snprintf(hb, 64, "~y~Xareke Hack-a (Lvl %d)... ~r~%02d:%02d", laptopLevel, timerSec / 60, timerSec % 60);
+        ShowSub(hb);
+        if (timerSec <= 0) {
+            callNat<int>(0xE1EF3C1216AFF2CD, ped);
+            int failChance = (laptopLevel == 1) ? 25 : (laptopLevel == 2 ? 10 : 0);
+            if (failChance > 0 && callNat<int>(0xF2D49816A804D134, 1, 100) <= failChance) { robState = 1; ShowMsg("~r~HALAT KRD! ~w~Dubaray bkawa!"); }
             else {
-                ShowSub("~g~[A] Spi krdnaway para ~w~| ~r~[X] Laydan");
-                if (callNat<int>(0x580417101DDB492F, 0, 21)) { isWashing = true; washTimer = 30; lastTick = now; }
+                laptopLevel = 0; robState = 3; vaultOpen = true;
+                for (int k = 0; k < 6; k++) lootTaken[k] = false;
+                callNat<int>(0x0355FE116C892AE7, "PRISON_ALARMS", 0);
+                callNat<int>(0x67C540AA08E4A6F5, -1, "Timer_10s", "DLC_HEIST_HACKING_SNAKE_SOUNDS", 1);
+                ShowMsg("~g~BA SARKAWTWY HACK KRA! ~w~Dargaka krayawa, bcho naw xazenaka!");
             }
         }
-        if (isWashing) {
-            if (now - lastTick >= 1000ULL) { washTimer--; lastTick = now; }
-            char wb[64]; std::snprintf(wb, 64, "~g~Spi krdnaway para: ~y~%ds", washTimer); ShowSub(wb);
-            if (washTimer <= 0) { isWashing = false; AddWalletCash(dirtyMoney); dirtyMoney = 0; bagFull = false; ShowMsg("~g~Paraka spi krayawa u chwa naw girfant (CASH)!"); }
+    }
+    if (IsLaw(role) && (vaultOpen || robState == 3)) {
+        if (GetDist(pos, VAULT_X, VAULT_Y, 101.6f) < 35.0f) vaultOpen = true;
+        ShowSub("~r~AGADARBA! ~w~Gang xareki dizikrdna la ~y~Bank ~w~(Mission Row Alarm)!");
+    }
+    if (IsGang(role) && robState == 3) {
+        int rem = 0;
+        for (int k = 0; k < 6; k++) if (!lootTaken[k]) {
+            rem++; callNat<int>(0x28477EC23D892089, 1, lootX[k], lootY[k], 100.6f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.2f, 1.2f, 1.0f, 0, 255, 0, 180, 0, 1, 2, 0, 0, 0, 0);
+            if (GetDist(pos, lootX[k], lootY[k], 101.6f) < 1.3f) {
+                if (!hasBag) ShowSub("~r~Jamtay dzit niya! ~w~Sareta bcho jamta bkra!");
+                else {
+                    ShowSub("~g~[A] Xstna naw Jamta");
+                    if (callNat<int>(0x580417101DDB492F, 0, 21)) {
+                        lootTaken[k] = true; bagFull = true;
+                        callNat<int>(0x142A02425FF02BD9, ped, "PROP_HUMAN_BUM_BIN", 0, 1);
+                        scriptWait(1500);
+                        callNat<int>(0xE1EF3C1216AFF2CD, ped);
+                        int addAmt = (k == 5) ? 50000 : 40000;
+                        dirtyMoney += addAmt;
+                        char mSub[96]; std::snprintf(mSub, 96, "~g~Paray Rash ziad bw: ~y~+$%d ~w~| Koy Paray Rash: ~r~$%d", addAmt, dirtyMoney);
+                        ShowSub(mSub); ShowMsg(mSub);
+                    }
+                }
+            }
         }
+        if (rem == 0) { robState = 0; rob15MinEnd = now + 900000ULL; ShowMsg("~g~DZIAKA SARKAWTUBW! ~w~Dargaka krayawa, bcho darawa! (15 Xulak)"); }
+    }
+    if (rob15MinEnd > 0) {
+        if (now < rob15MinEnd) {
+            int rSec = (int)((rob15MinEnd - now) / 1000ULL) + 1;
+            char rb[64]; std::snprintf(rb, 64, "~r~Kati Rakrdn: ~y~%02d:%02d", rSec / 60, rSec % 60);
+            ShowSub(rb);
+        }
+        else {
+            rob15MinEnd = 0; vaultOpen = false;
+            if (IsGang(role) && !isEliminated && !isJailed) {
+                ShowMsg("~g~15 Xulak tawaw bw! ~w~Bcho bo shweni spi krdnaway paraka!");
+            }
+            isEliminated = false;
+        }
+    }
+    if (IsGang(role) && GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 2.2f && !isWashing) {
+        if (dirtyMoney <= 0) ShowSub("~r~Paray rasht pe nia!");
+        else {
+            char wPrompt[96]; std::snprintf(wPrompt, 96, "~g~[A] Spi krdnaway ~$%d ~w~| ~r~[X] Laydan", dirtyMoney);
+            ShowSub(wPrompt);
+            if (callNat<int>(0x580417101DDB492F, 0, 21)) { isWashing = true; washTimer = 30; lastTick = now; }
+        }
+    }
+    if (isWashing) {
+        if (now - lastTick >= 1000ULL) { washTimer--; lastTick = now; }
+        char wb[64]; std::snprintf(wb, 64, "~g~Spi krdnaway para: ~y~%ds", washTimer);
+        ShowSub(wb);
+        if (washTimer <= 0) {
+            isWashing = false;
+            int cleanCash = dirtyMoney;
+            AddWalletCash(cleanCash);
+            dirtyMoney = 0; bagFull = false;
+            char fMsg[96]; std::snprintf(fMsg, 96, "~g~Paraka ($%d) spi krayawa u chwa sar hisabi aslit (CASH)!", cleanCash);
+            ShowMsg(fMsg);
+        }
+    }
+ 
         scriptWait(0);
     }
 }
