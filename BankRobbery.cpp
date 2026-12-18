@@ -150,7 +150,7 @@ void UpdateVaultDoor() {
     }
   }
 void CleanMissionsOnly() {
-    int list[] = { 1, 2, 16, 38, 66, 67, 76, 77, 78, 79, 80, 86, 88, 96, 102, 103, 106, 112, 113, 120, 304 };
+    int list[] = { 1, 2, 16, 38, 66, 67, 76, 77, 78, 79, 80, 86, 88, 94, 96, 102, 103, 106, 107, 108, 112, 113, 115, 119, 120, 123, 126, 304 }; 
     for (int k : list) {
         Blip b = callNat<Blip>(0x1BEDE233E6CD2A1F, k);
         while (callNat<int>(0xA6DB27D19ECBB7DA, b)) {
