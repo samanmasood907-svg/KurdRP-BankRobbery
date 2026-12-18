@@ -150,16 +150,32 @@ void UpdateVaultDoor() {
     }
   }
 void CleanMissionsOnly() {
-    int list[] = { 1, 2, 16, 38, 66, 67, 76, 77, 78, 79, 80, 85, 86, 88, 94, 96, 102, 103, 106, 107, 108, 109, 112, 113, 115, 116, 119, 120, 121, 123, 126, 127, 267, 304, 431, 432, 433, 434, 435 };
-    for (int k : list) {
-        Blip b = callNat<Blip>(0x1BEDE233E6CD2A1F, k);
+    for (int id = 1; id <= 900; id++) {
+    if (id == 73 || id == 110 || id == 361 || id == 374) continue;
+        Blip b = callNat<Blip>(0x1BEDE233E6CD2A1F, id);
         while (callNat<int>(0xA6DB27D19ECBB7DA, b)) {
             callNat<int>(0x45FF974EEE1C8734, b, 0);
             callNat<int>(0x9029B2F3DA924928, b, 0);
             callNat<int>(0x86A652570E5F25DD, &b);
-            b = callNat<Blip>(0x14F96AA50D6FBEA7, k);
+            b = callNat<Blip>(0x14F96AA50D6FBEA7, id);
         }
     }
+}
+void UnlockPoliceStation() {
+    const char* doors[] = {
+        "v_ilev_ph_door01", "v_ilev_ph_door002", "v_ilev_ph_gendoor004",
+        "v_ilev_ph_gendoor002", "v_ilev_ph_gendoor005", "v_ilev_rc_door2",
+        "v_ilev_ph_cellgate", "v_ilev_ph_gendoor006", "v_ilev_gtdoor"
+    };
+    for (const char* name : doors) {
+        Hash h = callNat<Hash>(0xD24D37CC275948CC, name);
+        int obj = callNat<int>(0xE143FA2249364369, 441.0f, -982.0f, 30.6f, 45.0f, h, false, false, false);
+        if (callNat<int>(0x7239B21A38F536BA, obj)) {
+            callNat<int>(0x428CA6DBD1094446, obj, 0);
+        }
+    }
+    callNat<int>(0x04F8FC8FCF58F88D, 441.0f, -982.0f, 30.6f, 45.0f, 0);
+    callNat<int>(0xBEF34B1D9624D5DD, 441.0f, -982.0f, 30.6f, 45.0f, false, false, false, false);
 }
 Blip MakeBlip(float x, float y, float z, int sp, int col) {
     Blip b = callNat<Blip>(0x5A039BB0BCA604B6, x, y, z);
@@ -185,7 +201,7 @@ void ScriptMain() {
             callNat<int>(0x06843DA7060A026B, ped, 298.6f, -584.5f, 43.3f, 1, 0, 0, 1); ShowMsg("~r~QADAGHAYA! ~w~Mrdit, natwanit bgaritawa naw bankaka!");
         }
         callNat<int>(0xAA5F02DB48D704B9, 0); callNat<int>(0x04F8FC8FCF58F88D, pos.x, pos.y, pos.z, 1000.0f, 0);
-        CleanMissionsOnly(); UpdateVaultDoor(); SyncBagOnBack(ped, role); if (GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 35.0f) callNat<int>(0x28477EC23D892089, 1, TEAM_X, TEAM_Y, TEAM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4.5f, 4.5f, 1.0f, 255, 0, 0, 180, 0, 1, 2, 0, 0, 0, 0);
+        UnlockPoliceStation(); CleanMissionsOnly(); UpdateVaultDoor(); SyncBagOnBack(ped, role); if (GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 35.0f) callNat<int>(0x28477EC23D892089, 1, TEAM_X, TEAM_Y, TEAM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4.5f, 4.5f, 1.0f, 255, 0, 0, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, BM_X, BM_Y, BM_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, BM_X, BM_Y, BM_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.8f, 1.8f, 1.0f, 160, 32, 240, 180, 0, 1, 2, 0, 0, 0, 0);
         if (GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 25.0f) callNat<int>(0x28477EC23D892089, 1, WASH_X, WASH_Y, WASH_Z - 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.2f, 2.2f, 1.0f, 0, 255, 100, 180, 0, 1, 2, 0, 0, 0, 0);
         if (!IsPolice(role) && callNat<int>(0xAB0F816885B0E483, 25, pos.x, pos.y, pos.z, 0.8f)) { callNat<int>(0xF25DF915FA38C5F3, ped, 1); ShowMsg("~r~[POLICE] ~w~Hamw chakakant la layan police-awa lesandranawa!"); }
