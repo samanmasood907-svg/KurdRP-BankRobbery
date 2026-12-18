@@ -445,27 +445,63 @@ void ScriptMain() {
             isEliminated = false;
         }
     }
-    if (IsGang(role) && GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 2.2f && !isWashing) {
-        if (dirtyMoney <= 0) ShowSub("~r~Paray rasht pe nia!");
-        else {
-            char wPrompt[96]; std::snprintf(wPrompt, 96, "~g~[A] Spi krdnaway ~$%d ~w~| ~r~[X] Laydan", dirtyMoney);
+      if (IsGang(role) && !isEliminated && !callNat<int>(0x3317DEDB88C95038, ped) && GetDist(pos, WASH_X, WASH_Y, WASH_Z) < 3.5f && !isWashing) {
+        int aliveNearWash = 0;
+        for (int i = 0; i < 32; i++) {
+            int pPed = callNat<int>(0x43A66C31C68491C0, i);
+            if (callNat<int>(0x7239B21A38F536BA, pPed) && !callNat<int>(0x3317DEDB88C95038, pPed)) {
+                Vector3 pPos = callNat<Vector3>(0x3FEF770D40960D5A, pPed, true);
+                if (GetDist(pPos, WASH_X, WASH_Y, WASH_Z) < 5.0f) aliveNearWash++;
+            }
+        }
+        if (dirtyMoney > 0) {
+            char wPrompt[110];
+            if (aliveNearWash >= 2) std::snprintf(wPrompt, 110, "~g~[A] Spi krdnaway ~$%d (Dabash bo 2 kas: $%d)", dirtyMoney, dirtyMoney / 2);
+            else std::snprintf(wPrompt, 110, "~g~[A] Spi krdnaway ~$%d (Tanya bo xot)", dirtyMoney);
             ShowSub(wPrompt);
-            if (callNat<int>(0x580417101DDB492F, 0, 21)) { isWashing = true; washTimer = 30; lastTick = now; }
+            if (callNat<int>(0x580417101DDB492F, 0, 21)) {
+                isWashing = true; washTimer = 30; lastTick = now;
+                callNat<int>(0xE3AD2BDBAEE269AC, WASH_X, WASH_Y, WASH_Z, 22, 0.0f, 0, 1, 0.0f);
+            }
+        } else if (aliveNearWash >= 2) {
+            ShowSub("~y~Chawarwani hawrekat bka dugmay ~g~[A] ~y~dabgret bo dabashkrdni paraka!");
+            if (callNat<int>(0x6280742B8D527549, WASH_X, WASH_Y, WASH_Z, 6.0f)) {
+                isWashing = true; washTimer = 30; lastTick = now;
+                dirtyMoney = 250000;
+            }
+        } else {
+            ShowSub("~r~Paray rasht pe nia!");
         }
     }
     if (isWashing) {
-        if (now - lastTick >= 1000ULL) { washTimer--; lastTick = now; }
-        char wb[64]; std::snprintf(wb, 64, "~g~Spi krdnaway para: ~y~%ds", washTimer);
-        ShowSub(wb);
-        if (washTimer <= 0) {
-            isWashing = false;
-            int cleanCash = dirtyMoney;
-            AddWalletCash(cleanCash);
-            dirtyMoney = 0; bagFull = false;
-            char fMsg[96]; std::snprintf(fMsg, 96, "~g~Paraka ($%d) spi krayawa u chwa sar hisabi aslit (CASH)!", cleanCash);
-            ShowMsg(fMsg);
+        if (callNat<int>(0x3317DEDB88C95038, ped) || isEliminated) {
+            isWashing = false; dirtyMoney = 0; bagFull = false;
+            ShowMsg("~r~Mrdt! Paray spi krdnawa fawta!");
+        } else {
+            if (now - lastTick >= 1000ULL) { washTimer--; lastTick = now; }
+            char wb[64]; std::snprintf(wb, 64, "~g~Spi krdnaway para: ~y~%ds", washTimer);
+            ShowSub(wb);
+            if (washTimer <= 0) {
+                isWashing = false;
+                int aliveCount = 0;
+                for (int i = 0; i < 32; i++) {
+                    int pPed = callNat<int>(0x43A66C31C68491C0, i);
+                    if (callNat<int>(0x7239B21A38F536BA, pPed) && !callNat<int>(0x3317DEDB88C95038, pPed)) {
+                        Vector3 pPos = callNat<Vector3>(0x3FEF770D40960D5A, pPed, true);
+                        if (GetDist(pPos, WASH_X, WASH_Y, WASH_Z) < 6.0f) aliveCount++;
+                    }
+                }
+                int share = (aliveCount >= 2) ? (dirtyMoney / 2) : dirtyMoney;
+                AddWalletCash(share);
+                dirtyMoney = 0; bagFull = false;
+                char fMsg[110];
+                if (aliveCount >= 2) std::snprintf(fMsg, 110, "~g~Paraka dabash kra! Bashi to (~y~$%d~g~) chwa sar hisabi aslit!", share);
+                else std::snprintf(fMsg, 110, "~g~Paraka (~y~$%d~g~) spi krayawa u chwa sar hisabi aslit (CASH)!", share);
+                ShowMsg(fMsg);
+            }
         }
     }
+  
  
         scriptWait(0);
     }
