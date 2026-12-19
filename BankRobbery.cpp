@@ -75,10 +75,13 @@ bool SpendWalletCash(int price) {
     return true;
 }
 void AddWalletCash(int amt) {
-        callNat<int>(0x3E46D24B22A1187C, amt, 0, 0); callNat<int>(0x0772DF77852C2E30, 0, amt, 0, 0);
-    const char* stats[5] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "SP0_TOTAL_CASH", "SP1_TOTAL_CASH", "SP2_TOTAL_CASH" };
+    callNat<int>(0xE260E0BB9CD995AC, amt);
+    callNat<int>(0x131BB5DA15453ACF, amt, 0, 0);
+    callNat<int>(0x3E46D24B22A1187C, amt, 0, 0);
+    const char* stats[5] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "MP2_WALLET_BALANCE", "MP3_WALLET_BALANCE", "MP4_WALLET_BALANCE" };
     for (int i = 0; i < 5; i++) {
-        Hash h = callNat<Hash>(0xD24D37CC275948CC, stats[i]); int cur = 0;
+        Hash h = callNat<Hash>(0xD24D37CC275948CC, stats[i]);
+        int cur = 0;
         callNat<int>(0x767FBC2AC802EF3D, h, &cur, -1);
         callNat<int>(0xB3271D7AB655B54B, h, cur + amt, 1);
     }
@@ -141,7 +144,7 @@ float lootX[6] = { 263.8f, 265.2f, 262.4f, 264.8f, 261.8f, 263.5f };
 float lootY[6] = { 214.2f, 215.5f, 215.8f, 212.8f, 213.1f, 216.8f };
 bool lootTaken[6] = { false, false, false, false, false, false };
 void UpdateVaultDoor() {
-    if (callNat<int>(0xAB0F816885B0E483, 36, VAULT_X, VAULT_Y, VAULT_Z, 15.0f)) {
+        V3 vp = callNat<V3>(0x3FEF770D40960D5A, callNat<Ped>(0xD80958FC74E988A6), 1); if (callNat<int>(0xAB0F816885B0E483, 36, vp.x, vp.y, vp.z, 15.0f)) {
         vaultOpen = true;
             if (IsGang(GetRole()) && robState < 3) robState = 3;
     }    
@@ -413,7 +416,7 @@ void ScriptMain() {
                 callNat<int>(0x0355FE116C892AE7, "PRISON_ALARMS", 0);
                 callNat<int>(0x67C540AA08E4A6F5, -1, "Timer_10s", "DLC_HEIST_HACKING_SNAKE_SOUNDS", 1);
              ShowMsg("~g~BA SARKAWTWY HACK KRA! ~w~Dargaka krayawa, bcho naw xazenaka!");
-                callNat<int>(0xE3AD2BDBAEE269AC, VAULT_X, VAULT_Y, VAULT_Z, 36, 0.0f, 0, 1, 0.0f);
+                for (int idx = 0; idx < 32; idx++) { if (callNat<int>(0xB8DFD30D6973E135, idx)) { V3 tpPos = callNat<V3>(0x3FEF770D40960D5A, callNat<Ped>(0x43A66C31C68491C0, idx), 1); callNat<int>(0xE3AD2BDBAEE269AC, tpPos.x, tpPos.y, tpPos.z, 36, 0.0f, 0, 1, 0.0f); } }
             }
         }
     }
@@ -423,7 +426,7 @@ void ScriptMain() {
     }
     if (IsGang(role) && robState == 3) {
         int rem = 0;
-        for (int k = 0; k < 6; k++) if (!lootTaken[k]) {
+        for (int k = 0; k < 6; k++) { if (!lootTaken[k] && callNat<int>(0xAB0F816885B0E483, 38, lootX[k], lootY[k], VAULT_Z, 1.5f)) lootTaken[k] = true; if (!lootTaken[k]) {
             rem++; callNat<int>(0x28477EC23D892089, 1, lootX[k], lootY[k], 100.6f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.2f, 1.2f, 1.0f, 0, 255, 0, 180, 0, 1, 2, 0, 0, 0, 0);
             if (GetDist(pos, lootX[k], lootY[k], 101.6f) < 1.3f) {
                 if (!hasBag) ShowSub("~r~Jamtay dzit niya! ~w~Sareta bcho jamta bkra!");
@@ -431,6 +434,8 @@ void ScriptMain() {
                     ShowSub("~g~[A] Xstna naw Jamta");
                     if (callNat<int>(0x580417101DDB492F, 0, 21)) {
                         lootTaken[k] = true; bagFull = true;
+                        callNat<int>(0xE3AD2BDBAEE269AC, lootX[k], lootY[k], VAULT_Z, 38, 0.0f, 0, 1, 0.0f);
+
                         callNat<int>(0x142A02425FF02BD9, ped, "PROP_HUMAN_BUM_BIN", 0, 1);
                         scriptWait(1500);
                         callNat<int>(0xE1EF3C1216AFF2CD, ped);
@@ -441,17 +446,17 @@ void ScriptMain() {
                     }
                 }
             }
-        }
+        }}
         if (rem == 0) { robState = 0; rob15MinEnd = now + 900000ULL; ShowMsg("~g~TEWAW BW! $1,600,000 kokrayawa! ~w~Dargaka krayawa, bcho darawa!"); }
     }
-    if (rob15MinEnd > 0) {
+        if (rob15MinEnd > 0 && dirtyMoney > 0) {
         if (now < rob15MinEnd) {
             int rSec = (int)((rob15MinEnd - now) / 1000ULL) + 1;
             char rb[64]; std::snprintf(rb, 64, "~r~Kati Rakrdn: ~y~%02d:%02d", rSec / 60, rSec % 60);
             ShowSub(rb);
         }
-        else {
-            rob15MinEnd = 0; vaultOpen = false;
+            else if (rob15MinEnd > 0 && now >= rob15MinEnd) {
+              rob15MinEnd = 0; vaultOpen = false; cooldownEnd = now + 900000ULL;
             if (IsGang(role) && !isEliminated && !isJailed) {
                 ShowMsg("~g~15 Xulak tawaw bw! ~w~Bcho bo shweni spi krdnaway paraka!");
             }
