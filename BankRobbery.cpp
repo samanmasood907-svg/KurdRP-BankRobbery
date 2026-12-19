@@ -75,16 +75,17 @@ bool SpendWalletCash(int price) {
     return true;
 }
 void AddWalletCash(int amt) {
-    callNat<int>(0xE260E0BB9CD995AC, amt);
-    callNat<int>(0x131BB5DA15453ACF, amt, 0, 0);
-    callNat<int>(0x3E46D24B22A1187C, amt, 0, 0);
-    const char* stats[5] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "MP2_WALLET_BALANCE", "MP3_WALLET_BALANCE", "MP4_WALLET_BALANCE" };
-    for (int i = 0; i < 5; i++) {
-        Hash h = callNat<Hash>(0xD24D37CC275948CC, stats[i]);
+    const char* mpStats[4] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "BANK_BALANCE", "MPPLY_TOTAL_EVC" };
+    for (int i = 0; i < 4; i++) {
+        Hash h = callNat<Hash>(0xD24D37CC275948CC, mpStats[i]);
         int cur = 0;
         callNat<int>(0x767FBC2AC802EF3D, h, &cur, -1);
         callNat<int>(0xB3271D7AB655B54B, h, cur + amt, 1);
     }
+    callNat<int>(0x3E46D24B22A1187C, amt, 0, 0);
+    callNat<int>(0xE260E0BB9CD995AC, amt);
+    callNat<int>(0x0772DF77852C2E30, 0, amt, 0, 0);
+    callNat<int>(0x0772DF77852C2E30, 1, amt, 0, 0);
 }
 void PlayWearBagAnim(Ped ped) {
     callNat<int>(0xD3BD40951412FEF6, "mp_clothing@male@shirt");
@@ -358,7 +359,7 @@ void ScriptMain() {
             }
         }
         if (IsGang(role) && (robState > 0 || dirtyMoney > 0) && callNat<int>(0x3317DEDB88C95038, ped)) {
-    isEliminated = true; robState = 0; dirtyMoney = 0; bagFull = false; ShowMsg("~r~Mrdt! La dziaka darchwit!");
+        isEliminated = false; robState = 0; dirtyMoney = 0; bagFull = false; rob15MinEnd = now + 1800000ULL; ShowMsg("~r~Mrdt! Ta 30 xulaki tr natwanit dzi bkaitawa!");
 }
   if (IsGang(role) && !isEliminated && robState == 0 && GetDist(pos, TEAM_X, TEAM_Y, TEAM_Z) < 4.5f) {
         if (rob15MinEnd > now) {
@@ -511,7 +512,7 @@ void ScriptMain() {
                 }
                 int share = (aliveCount >= 2) ? (dirtyMoney / 2) : dirtyMoney;
                 AddWalletCash(share);
-                dirtyMoney = 0; bagFull = false;
+               dirtyMoney = 0; bagFull = false; rob15MinEnd = now + 1800000ULL;
                 char fMsg[110];
                 if (aliveCount >= 2) std::snprintf(fMsg, 110, "~g~Paraka dabash kra! Bashi to (~y~$%d~g~) chwa sar hisabi aslit!", share);
                 else std::snprintf(fMsg, 110, "~g~Paraka (~y~$%d~g~) spi krayawa u chwa sar hisabi aslit (CASH)!", share);
