@@ -456,7 +456,7 @@ void ScriptMain() {
             ShowSub(rb);
         }
             else if (rob15MinEnd > 0 && now >= rob15MinEnd) {
-              rob15MinEnd = 0; vaultOpen = false; cooldownEnd = now + 900000ULL;
+                  rob15MinEnd = 0; vaultOpen = false;
             if (IsGang(role) && !isEliminated && !isJailed) {
                 ShowMsg("~g~15 Xulak tawaw bw! ~w~Bcho bo shweni spi krdnaway paraka!");
             }
