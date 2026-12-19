@@ -75,17 +75,19 @@ bool SpendWalletCash(int price) {
     return true;
 }
 void AddWalletCash(int amt) {
-    const char* mpStats[4] = { "MP0_WALLET_BALANCE", "MP1_WALLET_BALANCE", "BANK_BALANCE", "MPPLY_TOTAL_EVC" };
-    for (int i = 0; i < 4; i++) {
-        Hash h = callNat<Hash>(0xD24D37CC275948CC, mpStats[i]);
-        int cur = 0;
-        callNat<int>(0x767FBC2AC802EF3D, h, &cur, -1);
-        callNat<int>(0xB3271D7AB655B54B, h, cur + amt, 1);
+    Ped p = callNat<Ped>(0xD80958FC74E988A6);
+    V3 c = callNat<V3>(0x3FEF770D40960D5A, p, 1);
+    Hash pickupHash = callNat<Hash>(0xD24D37CC275948CC, "PICKUP_MONEY_CASE");
+    Hash modelHash = callNat<Hash>(0xD24D37CC275948CC, "prop_money_bag_01");
+    callNat<int>(0x963D27A58DF860AC, modelHash);
+    int w = 0; while (!callNat<bool>(0x98A4EB5D89A0C952, modelHash) && w++ < 50) scriptWait(0);
+    int left = amt;
+    while (left > 0) {
+        int chunk = (left > 40000) ? 40000 : left;
+        callNat<int>(0x673966A0C0FD7171, pickupHash, c.x, c.y, c.z + 0.5f, 0, chunk, modelHash, 0, 1);
+        left -= chunk;
     }
-    callNat<int>(0x3E46D24B22A1187C, amt, 0, 0);
-    callNat<int>(0xE260E0BB9CD995AC, amt);
-    callNat<int>(0x0772DF77852C2E30, 0, amt, 0, 0);
-    callNat<int>(0x0772DF77852C2E30, 1, amt, 0, 0);
+    callNat<int>(0x56A69154663042C2, amt, callNat<int>(0x4F8644AF03D0E0D6));
 }
 void PlayWearBagAnim(Ped ped) {
     callNat<int>(0xD3BD40951412FEF6, "mp_clothing@male@shirt");
